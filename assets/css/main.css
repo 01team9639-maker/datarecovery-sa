@@ -1837,6 +1837,9 @@ body.drawer-open { overflow: hidden; }
    Each now states the light value and swaps on the dark band. */
 .section--dark .device__b,
 .section--dark .how__b { color: var(--muted-dark); }
+/* رقم الخطوة سماوي كُتب للقسم الداكن؛ على الفاتح 1.82:1 (axe على صفحات
+   الحالات التوضيحية، مسار العمل فيها قسم فاتح). التوأم الفاتح المعتمد. */
+.section--light .how__n { color: var(--accent-ink); border-color: var(--border-light); }
 .section--dark .section-foot { color: var(--white); }
 
 
@@ -2251,3 +2254,178 @@ body:has(.consent) .wa-fab { bottom: calc(clamp(12px, 3vw, 24px) + 11.5rem); }
   .field__meta { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .rw-related__link { transition: none; } }
+
+/* ==========================================================================
+   دراسات الحالة — /case-studies/ (build/case-studies.js)
+   مفردات الموقع نفسها (metrics-grid، case-card، device، how، warn-box)؛ ما هنا
+   هو ما تضيفه الصفحات: الشريط الأفقي، بطاقة الحالة الموثّقة بصورتها، لقطات
+   العمل بتعليقها، شبكة «الحالة بالأرقام»، وعدّاد فك التشفير.
+
+   القيم الرقمية dir="ltr" داخل عمود مرن: align-self: flex-start يضعها في
+   بداية السطر بحسب اتجاه الصفحة (يمينًا في العربية) — text-align: start كان
+   سيقرأ اتجاه الرقم نفسه فيلصقها يسارًا تحت تسمية عربية.
+   ========================================================================== */
+
+/* شريط الخبرات: كتلة الرئيسية بصفّ واحد على الشاشة العريضة. */
+.cs-stats { padding-block: clamp(40px, 5vw, 72px); }
+@media (min-width: 1025px) {
+  .metrics-grid--strip {
+    grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
+    grid-template-areas: "feature top accent cases foot";
+  }
+  .metrics-grid--strip .metrics-grid__feature-text { max-width: 18ch; }
+}
+/* الشريط: كل الخلايا تبدأ من بداية السطر. في الرئيسية تختلط المحاذاة (خلية
+   على البداية وأخرى text-align: right) فتبدو في الإنجليزية متعرّجة صفًّا واحدًا. */
+.metrics-grid--strip .metrics-grid__cell { align-items: flex-start; }
+.metrics-grid--strip .metrics-grid__value { text-align: start; }
+@media (max-width: 1024px) {
+  .metrics-grid.metrics-grid--strip { max-width: none; }
+}
+
+/* المقدمة: زرّ ثانٍ بإطار ظاهر فوق السماوي — النمط الشبحي وحده نصّ بلا حدّ. */
+.hero.section--accent .hero__actions .btn--ghost { border: 1px solid rgba(6, 23, 25, 0.35); }
+.cs-hub-hero { min-height: clamp(280px, 28vw, 400px); }
+.hero__visual.cs-case-hero__visual { width: 100%; }
+.cs-case-hero__visual .cs-shot { width: 100%; }
+
+/* وسوم: «حالة موثّقة» ممتلئة، «مثال توضيحي» بإطار — الفرق يُرى قبل أن يُقرأ. */
+.cs-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 1.1rem; }
+.cs-badge {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  font-size: var(--fs-label); font-weight: 650; letter-spacing: 0.06em;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--ink); color: var(--white);
+}
+.cs-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.cs-badge--ill { background: transparent; color: var(--muted-dark); border: 1px solid var(--border-dark); }
+.cs-badge--ill::before { background: var(--warning); }
+.case-card .cs-badge { align-self: flex-start; margin: 0 0 14px; }
+.cs-chip {
+  font-size: var(--fs-label); font-weight: 600;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border-light); color: var(--ink);
+}
+
+/* بطاقة الحالة الموثّقة: صورة من العمل نفسه بجانب النصّ، والرابط يغطّيها. */
+.cs-featured { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(20px, 2.4vw, 32px); }
+.cs-feature {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.35); overflow: hidden;
+  transition: border-color .25s var(--ease), box-shadow .25s var(--ease);
+}
+.cs-feature:hover, .cs-feature:focus-within { border-color: var(--accent-ink); box-shadow: 0 16px 40px rgba(6, 23, 25, .08); }
+.cs-feature__media { display: block; background: var(--bg-dark-2); }
+/* مرساة القصّ يسارًا: نصّ النافذة يبدأ من حافّتها اليسرى (Version · Extension)،
+   والقصّ من المنتصف كان يأكل بداية كل سطر. */
+.cs-feature__media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
+.cs-feature__body { display: flex; flex-direction: column; padding: clamp(24px, 3vw, 44px); }
+.cs-feature__title { font-size: var(--fs-h3); font-weight: 650; line-height: 1.4; letter-spacing: -0.01em; }
+.cs-feature__title a { color: inherit; }
+.cs-feature__text { margin-top: 0.9rem; color: var(--muted-light); line-height: 1.75; max-width: 60ch; }
+.cs-feature__facts { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 48px); }
+.cs-feature__facts li { display: flex; flex-direction: column; gap: 0.35rem; }
+.cs-feature__v { align-self: flex-start; font-size: var(--fs-metric); font-weight: 650; line-height: 1; letter-spacing: -0.02em; color: var(--accent-ink); }
+.cs-feature__l { font-size: 0.85rem; color: var(--muted-light); }
+.cs-feature__go { margin-top: 1.6rem; }
+
+/* لقطة من العمل: إطار داكن (الصور شاشات داكنة) وتعليق يقول ما تثبته. */
+.cs-shot { margin: 0; }
+.cs-shot picture {
+  display: block; overflow: hidden;
+  border-radius: var(--radius); border: 1px solid var(--border-light);
+  background: var(--bg-dark-2);
+  box-shadow: 0 18px 48px rgba(6, 23, 25, .12);
+}
+.section--dark .cs-shot picture { border-color: var(--border-dark); box-shadow: 0 18px 48px rgba(0, 0, 0, .3); }
+.hero.section--accent .cs-shot picture { border-color: rgba(6, 23, 25, 0.25); box-shadow: 0 22px 56px rgba(1, 30, 34, .28); }
+.cs-shot__img { display: block; width: 100%; height: auto; }
+.cs-shot__cap { margin-top: 0.8rem; font-size: 0.85rem; line-height: 1.7; color: var(--muted-light); }
+.section--dark .cs-shot__cap { color: var(--muted-dark); }
+.hero.section--accent .cs-shot__cap { color: rgba(6, 23, 25, 0.82); }
+.cs-shot__label { font-weight: 650; color: var(--accent-ink); margin-inline-end: 0.35em; }
+.section--dark .cs-shot__label { color: var(--accent); }
+.hero.section--accent .cs-shot__label { color: var(--ink); }
+
+/* الحالة بالأرقام. */
+.cs-facts {
+  list-style: none; padding: 0;
+  margin: clamp(28px, 3vw, 44px) 0 clamp(32px, 3.6vw, 52px);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden;
+}
+.cs-facts__item { display: flex; flex-direction: column; gap: 0.55rem; padding: clamp(18px, 2.2vw, 30px); border-inline-start: 1px solid var(--border-light); }
+.cs-facts__item:first-child { border-inline-start: 0; background: rgba(10, 108, 116, 0.07); }
+.cs-facts__v { align-self: flex-start; font-size: var(--fs-metric); font-weight: 650; line-height: 1; letter-spacing: -0.02em; }
+.cs-facts__item:first-child .cs-facts__v { color: var(--accent-ink); }
+/* فوق التظليل يهبط --muted-light إلى 4.48:1 (axe على /en/case-studies/…). */
+.cs-facts__item:first-child .cs-facts__l { color: var(--accent-ink); }
+.cs-facts__l { font-size: 0.85rem; color: var(--muted-light); }
+
+/* نصّ الحالة وروابطها: عمود قراءة محدود، والروابط تُرى روابط. */
+.cs-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.cs-split .checklist { grid-template-columns: minmax(0, 1fr); }
+.cs-split--path { margin-top: clamp(28px, 3vw, 44px); }
+.cs-split--path .how { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.cs-split__text > p { margin: 0 0 1.25rem; font-size: var(--fs-lead); line-height: 1.8; max-width: 66ch; }
+.cs-prose a { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.section--dark .cs-prose a { color: var(--accent); }
+.cs-lead { margin: 1rem 0 clamp(20px, 2.4vw, 32px); max-width: 66ch; font-size: var(--fs-lead); line-height: 1.8; color: var(--muted-light); }
+.section--dark .cs-lead { color: var(--muted-dark); }
+.cs-after, .cs-para { margin-top: clamp(20px, 2.4vw, 28px); max-width: 74ch; font-size: var(--fs-lead); line-height: 1.8; }
+.cs-obstacle { margin-top: clamp(24px, 3vw, 36px); }
+.cs-obstacle .warn-box__body { margin-top: 0.5rem; font-size: var(--fs-lead); }
+.cs-prose .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cs-highlight { margin-top: clamp(24px, 3vw, 36px); font-size: var(--fs-h3); }
+.cs-back { margin-top: clamp(32px, 4vw, 52px); font-weight: 600; }
+
+/* عدّاد فك التشفير: ثلاث لحظات من العمل، والأخيرة بلون الإنجاز. السهم زخرفة:
+   «/ ""» يُسكته عند قارئ الشاشة، والترتيب يحمله <ol> نفسه. */
+.cs-counter {
+  --cs-gap: clamp(28px, 4vw, 56px);
+  list-style: none; padding: 0;
+  margin: clamp(28px, 3vw, 44px) 0 clamp(8px, 1vw, 12px);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cs-gap);
+}
+.cs-counter__step {
+  position: relative; display: flex; flex-direction: column; gap: 0.6rem;
+  padding: clamp(20px, 2.2vw, 30px);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.35);
+}
+.cs-counter__step:not(:last-child)::after {
+  content: "←"; content: "←" / "";
+  position: absolute; top: 50%; inset-inline-end: calc(-1 * var(--cs-gap));
+  width: var(--cs-gap); translate: 0 -50%;
+  text-align: center; font-size: 1.4rem; font-weight: 650; color: var(--accent-ink);
+}
+[dir="ltr"] .cs-counter__step:not(:last-child)::after { content: "→"; content: "→" / ""; }
+.cs-counter__v { align-self: flex-start; font-size: var(--fs-metric); font-weight: 650; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cs-counter__l { font-size: 0.9rem; color: var(--muted-light); }
+.cs-counter__step--done { background: var(--bg-dark); border-color: var(--bg-dark); color: var(--white); }
+.cs-counter__step--done .cs-counter__v { color: var(--accent); }
+.cs-counter__step--done .cs-counter__l { color: var(--muted-dark); }
+
+@media (max-width: 900px) {
+  .hero__visual.cs-case-hero__visual { order: 0; max-width: 640px; margin-inline: 0; }
+  .cs-feature { grid-template-columns: minmax(0, 1fr); }
+  .cs-feature__media img { height: auto; }
+  .cs-split { grid-template-columns: minmax(0, 1fr); }
+  .cs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-facts__item:nth-child(3) { border-inline-start: 0; }
+  .cs-facts__item:nth-child(n+3) { border-top: 1px solid var(--border-light); }
+}
+@media (max-width: 760px) {
+  .cs-prose .devices { grid-template-columns: minmax(0, 1fr); }
+  .cs-counter { --cs-gap: 36px; grid-template-columns: minmax(0, 1fr); }
+  .cs-counter__step:not(:last-child)::after,
+  [dir="ltr"] .cs-counter__step:not(:last-child)::after {
+    content: "↓"; content: "↓" / "";
+    top: 100%; inset-inline-end: auto; inset-inline-start: 0;
+    width: 100%; height: var(--cs-gap); translate: none;
+    display: grid; place-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .cs-feature { transition: none; } }

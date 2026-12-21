@@ -35,6 +35,11 @@ Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 - [Assessing backups damaged by ransomware attacks](https://datarecovery-sa.com/en/ransomware/backups/): Reviewing the backups available after a ransomware attack and defining the scope of testing them, the data they cover and the possible time gap.
 - [Start a ransomware case assessment](https://datarecovery-sa.com/en/ransomware/assessment/): Send a short description of the affected files and systems and a suitable contact method to start assessing the case, with no file upload in the first request.
 
+## Case studies (English)
+
+- [Data Recovery Case Studies](https://datarecovery-sa.com/en/case-studies/): Documented data recovery cases from our Riyadh lab: what was affected, what was tried first, how we worked and what came back, plus illustrative cases by sector.
+- [Recovering 43,000+ Files Encrypted by the .rox Ransomware](https://datarecovery-sa.com/en/case-studies/rox-ransomware-43000-files/): A documented case: ransomware encrypted 43,380 files with the .rox extension, DBF databases, backups and Recycle Bin included. We decrypted them with our own tool.
+
 ## Areas served (English)
 
 - [Data Recovery in Riyadh — From Your Hand to the Lab](https://datarecovery-sa.com/en/cities/riyadh.html): Data recovery in Riyadh — the lab is in the city, so you can drop the device off yourself. Free inspection and diagnosis, no obligation. HDD, SSD, RAID, CCTV.
@@ -67,6 +72,11 @@ Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 - [استعادة البيئات الافتراضية](https://datarecovery-sa.com/ransomware/virtual-machines/): تقييم الأجهزة والأقراص الافتراضية المتضررة، وتحديد نطاق استعادة الملفات أو البيئة وفق حالة البيانات.
 - [تقييم النسخ الاحتياطية المتضررة بعد هجمات الفدية](https://datarecovery-sa.com/ransomware/backups/): مراجعة النسخ المتاحة بعد هجوم الفدية وتحديد نطاق اختبارها والبيانات التي تغطيها والفجوة الزمنية المحتملة.
 - [ابدأ تقييم حالة هجوم فدية](https://datarecovery-sa.com/ransomware/assessment/): أرسل وصفًا مختصرًا للملفات والأنظمة المتأثرة ووسيلة التواصل المناسبة لبدء تقييم الحالة، دون رفع ملفات في الطلب الأول.
+
+## دراسات الحالة (Arabic)
+
+- [دراسات حالة استعادة البيانات](https://datarecovery-sa.com/case-studies/): حالات استعادة بيانات موثّقة من مختبرنا في الرياض: ما تأثّر، وما جُرّب قبل الوصول إلينا، ومسار العمل، وما استُعيد فعلًا — مع أمثلة توضيحية حسب القطاع.
+- [استعادة بيانات أكثر من 43,000 ملف شفّرها فيروس الفدية .rox](https://datarecovery-sa.com/case-studies/rox-ransomware-43000-files/): دراسة حالة موثّقة: فدية شفّرت 43,380 ملفًا بالامتداد .rox، منها قواعد DBF ونسخ احتياطية وسلة المحذوفات. فككنا التشفير بأداة طوّرها فريقنا دون دفع الفدية.
 
 ## المناطق التي نخدمها (Arabic)
 

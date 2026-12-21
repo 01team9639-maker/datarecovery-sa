@@ -97,6 +97,15 @@ ErrorDocument 404 /404.html
   RewriteRule ^(?:en/)?ransomware/. - [R=404,L]
   # z2o:ransomware-redirect END
 
+  # دراسات الحالة /case-studies/ — مجلدات بفهرس كقسم الفدية، وبالقاعدتين نفسيهما:
+  # index.html نسخة ثانية للعنوان فتُحوَّل إليه، وعنوان غير موجود تحته 404
+  # صريح — وإلا التقطته خريطة الكلمات أدناه (ransomware في السلك) فحوّلته إلى
+  # البوابة: soft 404.
+  RewriteRule ^((?:en/)?case-studies/(?:[a-z0-9-]+/)?)index\.html?$ /$1 [R=301,L,NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(?:en/)?case-studies/. - [R=404,L]
+
 # Articles retired 2026-08-25 in favour of /blog/. The five pieces were indexed,
 # so the old URLs redirect instead of 404ing; /blog/ carries different posts, so
 # they land on the blog index rather than pretending to be the same article.

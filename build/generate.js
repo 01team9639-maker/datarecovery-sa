@@ -15,6 +15,8 @@ const depth = require("./depth");
 const about = require("./about");
 const faqContent = require("./faq-page");
 const ransomwareCases = require("./ransomware-cases");
+// الحالات الموثّقة (عمل حقيقي) منفصلة عن التوضيحية أعلاه — انظر رأس الملف.
+const { hub: csHub, cases: csCases } = require("./case-studies");
 const rwText = require("./ransomware-section");
 const ransomwareAssessmentPhp = require("./ransomware-assessment-php");
 const trustLogos = require("./trust-logos");
@@ -135,6 +137,11 @@ const blogUrl = (lang) => (lang === "en" ? "/blog/en/" : "/blog/");
    without a second top-level directory. */
 const caseUrl = (lang, slug) => `${langPrefix(lang)}/services/ransomware/cases/${slug}.html`;
 const absCase = (lang, slug) => BASE + caseUrl(lang, slug);
+/* دراسات الحالة: محور على /case-studies/ والحالات الموثّقة مجلدات تحته،
+   بنمط قسم الفدية نفسه. الحالات التوضيحية تبقى في عناوينها أعلاه: نقلها
+   يعني تحويلات جديدة والتحويلات مجمّدة بانتظار قرار SEO. */
+const csUrl = (lang, slug = "") => `${langPrefix(lang)}/case-studies/${slug ? slug + "/" : ""}`;
+const absCs = (lang, slug = "") => BASE + csUrl(lang, slug);
 const postUrl = (lang, slug) => `${langPrefix(lang)}/articles/${slug}.html`;
 const absCity = (lang, slug) => BASE + cityUrl(lang, slug);
 const absArticles = (lang) => BASE + articlesUrl(lang);
@@ -794,6 +801,7 @@ function footer(lang, minimal) {
     [aboutUrl(lang), t.nav.about],
     [`${homeUrl(lang)}#services`, t.nav.services],
     ...(rwOn() ? [[rwUrl(lang), t.nav.ransomware]] : []),
+    [csUrl(lang), csHub[lang].crumb],
     [blogUrl(lang), t.blogLabel],
     [faqUrl(lang), t.nav.faq],
     [contactUrl(lang), t.nav.contact],
@@ -1107,19 +1115,7 @@ function homePage(lang) {
           </div>
           <p class="section-foot"><a class="btn btn--ghost" href="${aboutUrl(lang)}">${esc(about[lang].home.cta)}<span class="btn__ic" aria-hidden="true">${fwd(lang)}</span></a></p>
         </div>
-        <div class="metrics-grid">
-          <div class="metrics-grid__cell metrics-grid__feature">
-            <span class="metrics-grid__feature-eyebrow">${esc(h.experience.rankEyebrow)}</span>
-            <div class="metrics-grid__feature-main">
-              <span class="metrics-grid__rank" dir="ltr">${esc(h.experience.rankValue)}</span>
-              <span class="metrics-grid__feature-text">${esc(h.experience.rankText)}</span>
-            </div>
-          </div>
-          <div class="metrics-grid__cell metrics-grid__cell--top"><span class="metrics-grid__value" dir="ltr">${esc(h.metrics[0].v)}</span><span class="metrics-grid__label">${esc(h.metrics[0].l)}</span></div>
-          <div class="metrics-grid__cell metrics-grid__cell--accent"><span class="metrics-grid__value" dir="ltr">${esc(h.metrics[2].v)}</span><span class="metrics-grid__label">${esc(h.metrics[2].l)}</span></div>
-          <div class="metrics-grid__cell metrics-grid__cell--cases"><span class="metrics-grid__value" dir="ltr">${esc(h.metrics[1].v)}</span><span class="metrics-grid__label">${esc(h.metrics[1].l)}</span></div>
-          <div class="metrics-grid__cell metrics-grid__cell--foot"><span class="metrics-grid__index" dir="ltr">01</span><span class="metrics-grid__principle">${esc(h.experience.principle)}</span></div>
-        </div>
+        ${metricsGrid(lang)}
       </div>
     </section>
 
@@ -1625,12 +1621,13 @@ function ransomwareCasePage(lang, c) {
           <p class="case-note">${esc(t.caseDisclaimer)}</p>
           <p class="hero__lead">${esc(d.lead)}</p>
           <div class="hero__actions">
-            <a class="btn btn--accent" href="${ctaHref}">${esc(ctaLabel)} <span aria-hidden="true">${fwd(lang)}</span></a>
+            <a class="btn btn--accent" href="${ctaHref}">${esc(ctaLabel)} <span aria-hidden="true">${fwd(lang)}</span></a>${rw ? `
+            <a class="btn btn--ghost" href="${rwUrl(lang, "first-steps")}">${esc(csHub[lang].firstStepsBtn)}</a>` : ""}
           </div>
         </div>
       </div>
     </section>
-
+${caseStats(lang)}
     <section class="section section--light" aria-labelledby="case-sys">
       <div class="container">
         ${sectionHead(d.sector, "case-sys", d.systemsTitle, "", "")}
@@ -1675,19 +1672,352 @@ function ransomwareCasePage(lang, c) {
       </div>
     </section>
 
-    <section class="section svc-cta" id="contact" aria-labelledby="casecta-title">
+${caseFinalCta(lang)}
+  </main>` + footer(lang) + docEnd();
+}
+
+/* ==========================================================================
+   دراسات الحالة — المحور والحالات الموثّقة (build/case-studies.js)
+
+   ترتيب صفحة الحالة من مستند العميل «Case Study - Data Recovery» (قالب Single
+   Page): المقدمة بزرّين ← شريط الخبرات ← ما تأثّر والعقبات ← ما جُرّب ← كيف
+   وصل الفيروس ← مسار العمل ← النتيجة ← ما كان سيغيّر النتيجة ← الدعوة.
+   والمحور من قالب Main Page: المقدمة ← الشريط ← الحالات ← العملاء ← الدعوة.
+   ========================================================================== */
+
+/* نصّ الحالة يحمل روابط داخلية بصيغة [نصّ](مرجع): rw:<slug> لصفحة في قسم
+   الفدية و hub للمحور. يُهرَّب النصّ أولًا ثم تُبنى الروابط، فلا يمرّ وسم من
+   ملف المحتوى كما هو. مرجع مجهول يُفشل البناء بدل أن يُنشر رابطًا مكسورًا. */
+function caseRich(lang, s) {
+  return esc(s).replace(/\[([^\]]+)\]\(([^)\s]*)\)/g, (_, text, ref) => {
+    let href;
+    if (ref === "hub") href = csUrl(lang);
+    else if (ref.startsWith("rw:")) href = rwOn() ? rwUrl(lang, ref.slice(3)) : svcUrl(lang, "ransomware");
+    else throw new Error(`case-studies: unknown link ref "${ref}"`);
+    return `<a href="${href}">${text}</a>`;
+  });
+}
+
+/* لقطة من العمل. بنسبتها الأصلية (لا قصّ: الدليل قد يكون على الطرف) وبعرضين
+   فقط، لأن المصدر نفسه 848 بكسل — انظر build/make-case-images.py. */
+function caseFigure(lang, c, key, { eager = false } = {}) {
+  const img = c.images[key];
+  const f = c[lang].figures[key];
+  const base = `assets/img/cases/${img.file}`;
+  const sizes = "(max-width: 900px) 92vw, 640px";
+  const set = (ext) => [480, img.w].map((w) => `${asset(`${base}-${w}.${ext}`)} ${w}w`).join(", ");
+  return `<figure class="cs-shot">
+          <picture>
+            <source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">
+            <source type="image/webp" srcset="${set("webp")}" sizes="${sizes}">
+            <img class="cs-shot__img" src="${asset(`${base}-${img.w}.webp`)}" width="${img.w}" height="${img.h}"
+                 alt="${esc(f.alt)}" decoding="async" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
+          </picture>
+          <figcaption class="cs-shot__cap"><span class="cs-shot__label">${esc(c[lang].evidenceLabel)}</span> ${esc(f.caption)}</figcaption>
+        </figure>`;
+}
+
+/* «شريط الخبرات ونسب النجاح» تحت المقدمة. aria-label لا عنوان: الكتلة أرقام
+   لا قسم يُقرأ، وعنوان H2 فوقها كان سيضيف إلى مخطط الصفحة سطرًا بلا محتوى. */
+function caseStats(lang) {
+  return `
+    <section class="section section--dark cs-stats" aria-label="${esc(csHub[lang].statsLabel)}">
+      <div class="container">
+        ${metricsGrid(lang, "metrics-grid--strip")}
+      </div>
+    </section>
+`;
+}
+
+/* الدعوة الأخيرة، مشتركة بين المحور وكل الحالات: زرّ التقييم وتحته الملاحظة،
+   كما في صورة «دعوة تواصل» في المستند وكما في خاتمة بوابة الفدية. */
+function caseFinalCta(lang, id = "casecta-title") {
+  const rw = rwOn();
+  const f = rw ? rwText[lang].portal.final : null;
+  const svc = services.find((x) => x.slug === "ransomware");
+  const href = rw ? rwAssessHref(lang) : contactUrl(lang);
+  return `
+    <section class="section svc-cta" id="contact" aria-labelledby="${id}">
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
-          <p class="svc-cta__label">${esc(t.dangerLabel === "Do not do this" ? "Next step" : "الخطوة التالية")}</p>
-          <a class="btn btn--accent" href="${ctaHref}">${esc(ctaLabel)} <span aria-hidden="true">${fwd(lang)}</span></a>
+          <a class="btn btn--dark" href="${href}">${esc(rw ? f.btn : ui[lang].startFreeBtn)} <span aria-hidden="true">${fwd(lang)}</span></a>${rw ? `
+          <p class="rw-small">${esc(f.note)}</p>` : ""}
         </div>
         <div>
-          <h2 class="svc-cta__title" id="casecta-title">${esc(rw ? rwText[lang].portal.final.title : svc[lang].ctaHook)}</h2>
-          <p class="svc-cta__body">${esc(rw ? rwText[lang].portal.final.body : svc[lang].ctaBody)}</p>
+          <h2 class="svc-cta__title" id="${id}">${esc(rw ? f.title : svc[lang].ctaHook)}</h2>
+          <p class="svc-cta__body">${esc(rw ? f.body : svc[lang].ctaBody)}</p>
+        </div>
+      </div>
+    </section>`;
+}
+
+const csCrumbs = (lang, extra) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: ui[lang].breadcrumbHome, item: absHome(lang) },
+    { "@type": "ListItem", position: 2, name: csHub[lang].crumb, item: absCs(lang) },
+    ...(extra ? [{ "@type": "ListItem", position: 3, name: extra.name, item: extra.item }] : []),
+  ],
+});
+
+function caseStudiesHub(lang) {
+  const t = ui[lang];
+  const h = csHub[lang];
+  const rw = rwOn();
+  const listed = [
+    ...csCases.map((c) => ({ url: absCs(lang, c.slug), name: c[lang].title })),
+    ...ransomwareCases.map((c) => ({ url: absCase(lang, c.slug), name: c[lang].title })),
+  ];
+  const page = {
+    "@type": "CollectionPage",
+    "@id": absCs(lang) + "#webpage",
+    url: absCs(lang),
+    name: h.title,
+    description: h.metaDesc,
+    inLanguage: lang,
+    isPartOf: { "@id": BASE + "/#website" },
+    publisher: { "@id": `${BASE}/#business` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: listed.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: x.url, name: x.name })),
+    },
+  };
+
+  /* البطاقة الموثّقة عريضة بصورة من العمل نفسه؛ التوضيحية بطاقات الموقع
+     المعتادة بوسم «مثال توضيحي» فوق القطاع. الفرق مرئي قبل أن يُقرأ. */
+  const documented = csCases.map((c) => {
+    const d = c[lang];
+    const img = c.images.decryptor;
+    const base = `assets/img/cases/${img.file}`;
+    const set = (ext) => [480, img.w].map((w) => `${asset(`${base}-${w}.${ext}`)} ${w}w`).join(", ");
+    return `<li class="cs-feature">
+            <picture class="cs-feature__media">
+              <source type="image/avif" srcset="${set("avif")}" sizes="(max-width: 900px) 92vw, 560px">
+              <source type="image/webp" srcset="${set("webp")}" sizes="(max-width: 900px) 92vw, 560px">
+              <img src="${asset(`${base}-${img.w}.webp`)}" width="${img.w}" height="${img.h}" alt="" loading="lazy" decoding="async">
+            </picture>
+            <div class="cs-feature__body">
+              <p class="cs-tags"><span class="cs-badge">${esc(h.documented.badge)}</span><span class="cs-chip">${esc(d.tag)}</span>${d.chips.map((x) => `<span class="cs-chip" dir="ltr">${esc(x.replace(/\u200E/g, ""))}</span>`).join("")}</p>
+              <h3 class="cs-feature__title"><a class="case-card__link" href="${csUrl(lang, c.slug)}">${esc(d.cardTitle)}</a></h3>
+              <p class="cs-feature__text">${esc(d.cardBody)}</p>
+              <ul class="cs-feature__facts">
+                ${d.cardFacts.map((x) => `<li><span class="cs-feature__v" dir="ltr">${esc(x.v)}</span><span class="cs-feature__l">${esc(x.l)}</span></li>`).join("\n                ")}
+              </ul>
+              <span class="rw-card__go cs-feature__go" aria-hidden="true">${esc(h.documented.more)} <span>${fwd(lang)}</span></span>
+            </div>
+          </li>`;
+  }).join("\n          ");
+
+  const illustrative = ransomwareCases.map((c) => {
+    const d = c[lang];
+    return `<li class="case-card">
+              <p class="cs-badge cs-badge--ill">${esc(h.illustrative.badge)}</p>
+              <p class="case-card__sector">${esc(d.sector)}</p>
+              <h3 class="case-card__title"><a class="case-card__link" href="${caseUrl(lang, c.slug)}">${esc(d.cardTitle)}</a></h3>
+              <p class="case-card__text">${esc(d.cardBody)}</p>
+              <p class="case-card__result">${esc(d.cardResult)}</p>
+            </li>`;
+  }).join("\n            ");
+
+  return docStart({
+    lang, title: h.metaTitle, desc: h.metaDesc, canonical: absCs(lang),
+    altAr: absCs("ar"), altEn: absCs("en"), schemas: [page, csCrumbs(lang)],
+  }) + header(lang) + `
+  <main class="main inner-page cs-page" id="main">
+    <section class="hero svc-hero section--accent" aria-labelledby="cs-title">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="breadcrumb">
+          <a href="${homeUrl(lang)}">${esc(t.breadcrumbHome)}</a><span aria-hidden="true">/</span>
+          <span aria-current="page">${esc(h.crumb)}</span>
+        </nav>
+      </div>
+      <div class="container hero__inner cs-hub-hero">
+        <div class="hero__copy">
+          <p class="svc-hook">${esc(h.eyebrow)}</p>
+          <h1 class="hero__title" id="cs-title">${esc(h.title)}</h1>
+          <p class="hero__lead">${esc(h.lead)}</p>
         </div>
       </div>
     </section>
+${caseStats(lang)}
+    <section class="section section--light" aria-labelledby="cs-doc">
+      <div class="container">
+        ${sectionHead(h.documented.eyebrow, "cs-doc", h.documented.title, h.documented.note, "")}
+        <ul class="cs-featured">
+          ${documented}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--dark" aria-labelledby="cs-ill">
+      <div class="container">
+        ${sectionHead(h.illustrative.eyebrow, "cs-ill", h.illustrative.title, h.illustrative.note, "")}
+        <ul class="cases cases--linked">
+            ${illustrative}
+        </ul>
+      </div>
+    </section>
+${trustWall(lang, h.clients)}${caseFinalCta(lang, "cs-final")}
   </main>` + footer(lang) + docEnd();
+}
+
+function documentedCasePage(lang, c) {
+  const t = ui[lang];
+  const h = csHub[lang];
+  const d = c[lang];
+  const rw = rwOn();
+  const url = absCs(lang, c.slug);
+  const hero = c.images.decryptor;
+  const page = {
+    "@type": "WebPage",
+    "@id": url,
+    url,
+    name: d.title,
+    description: d.metaDesc,
+    inLanguage: lang,
+    isPartOf: { "@id": absCs(lang) + "#webpage" },
+    about: rw
+      ? { "@type": "Service", name: rwText[lang].portal.title, url: absRw(lang) }
+      : { "@type": "Service", name: services.find((x) => x.slug === "ransomware")[lang].title, url: absSvc(lang, "ransomware") },
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      contentUrl: `${IMG}/assets/img/cases/${hero.file}-${hero.w}.webp`,
+      width: hero.w, height: hero.h,
+      caption: d.figures.decryptor.caption.replace(/\u200E/g, ""),
+    },
+    publisher: { "@id": `${BASE}/#business` },
+  };
+  const list = (items, mod = "") => `<ul class="checklist${mod}">
+          ${items.map((x) => `<li class="checklist__item">${esc(x)}</li>`).join("\n          ")}
+        </ul>`;
+  const notes = (items) => `<ul class="devices">
+          ${items.map((x) => `<li class="device"><h3 class="device__t">${esc(x.t)}</h3><p class="device__b">${caseRich(lang, x.b)}</p></li>`).join("\n          ")}
+        </ul>`;
+  const ctaHref = rw ? rwAssessHref(lang) : contactUrl(lang);
+  const ctaLabel = rw ? rwText[lang].portal.primary : t.startFreeBtn;
+
+  return docStart({
+    lang, title: d.metaTitle, desc: d.metaDesc, canonical: url,
+    altAr: absCs("ar", c.slug), altEn: absCs("en", c.slug),
+    schemas: [page, csCrumbs(lang, { name: d.title, item: url })],
+  }) + header(lang, rw ? { section: "ransomware" } : {}) + `
+  <main class="main inner-page rw-page cs-page" id="main">
+    <section class="hero svc-hero section--accent" aria-labelledby="case-title">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="breadcrumb">
+          <a href="${homeUrl(lang)}">${esc(t.breadcrumbHome)}</a><span aria-hidden="true">/</span>
+          <a href="${csUrl(lang)}">${esc(h.crumb)}</a>
+        </nav>
+      </div>
+      <div class="container hero__inner cs-case-hero">
+        <div class="hero__copy">
+          <p class="svc-hook">${esc(d.hook)}</p>
+          <h1 class="hero__title" id="case-title">${esc(d.title)}</h1>
+          <p class="hero__lead">${esc(d.lead)}</p>
+          <div class="hero__actions">
+            <a class="btn btn--dark" href="${ctaHref}">${esc(ctaLabel)} <span aria-hidden="true">${fwd(lang)}</span></a>${rw ? `
+            <a class="btn btn--ghost" href="${rwUrl(lang, "first-steps")}">${esc(h.firstStepsBtn)}</a>` : ""}
+          </div>
+        </div>
+        <div class="hero__visual cs-case-hero__visual">
+          ${caseFigure(lang, c, "decryptor", { eager: true })}
+        </div>
+      </div>
+    </section>
+${caseStats(lang)}
+    <section class="section section--light" aria-labelledby="cs-challenge">
+      <div class="container">
+        <h2 class="section-title" id="cs-challenge">${esc(d.challenge.title)}</h2>
+        <ul class="cs-facts">
+          ${d.challenge.facts.map((x) => `<li class="cs-facts__item"><span class="cs-facts__v" dir="ltr">${esc(x.v.replace(/\u200E/g, ""))}</span><span class="cs-facts__l">${esc(x.l)}</span></li>`).join("\n          ")}
+        </ul>
+        <div class="cs-split">
+          <div class="cs-split__text cs-prose">
+            <p>${caseRich(lang, d.challenge.intro)}</p>
+            ${list(d.challenge.items)}
+            <aside class="warn-box cs-obstacle">
+              <p class="warn-box__label">${esc(d.challenge.obstacleLabel)}</p>
+              <p class="warn-box__body">${esc(d.challenge.obstacle)}</p>
+            </aside>
+          </div>
+          ${caseFigure(lang, c, "recycle")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--dark" aria-labelledby="cs-tried">
+      <div class="container cs-prose">
+        <h2 class="section-title" id="cs-tried">${esc(d.tried.title)}</h2>${d.tried.lead ? `
+        <p class="cs-lead">${esc(d.tried.lead)}</p>` : ""}
+        ${list(d.tried.items, " checklist--avoid")}
+        <p class="rw-note">${caseRich(lang, d.tried.note)}</p>
+      </div>
+    </section>
+
+    <section class="section section--light" aria-labelledby="cs-attack">
+      <div class="container cs-prose">
+        <h2 class="section-title" id="cs-attack">${esc(d.attack.title)}</h2>
+        <p class="cs-lead">${esc(d.attack.intro)}</p>
+        ${notes(d.attack.vectors)}
+        <p class="cs-after">${esc(d.attack.body)}</p>
+      </div>
+    </section>
+
+    <section class="section section--dark" aria-labelledby="cs-path">
+      <div class="container">
+        <h2 class="section-title" id="cs-path">${esc(d.path.title)}</h2>
+        <div class="cs-split cs-split--path">
+          <ol class="how cs-how">
+            ${d.path.steps.map((x, i) => `<li class="how__step"><span class="how__n" dir="ltr">${pad(i + 1)}</span><div><h3 class="how__t">${esc(x.t)}</h3><p class="how__b">${esc(x.b)}</p></div></li>`).join("\n            ")}
+          </ol>
+          ${caseFigure(lang, c, "count")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--light" aria-labelledby="cs-outcome">
+      <div class="container cs-prose">
+        <h2 class="section-title" id="cs-outcome">${esc(d.outcome.title)}</h2>
+        <ol class="cs-counter" aria-label="${esc(d.outcome.counterLabel)}">
+          ${d.outcome.counter.map((x, i, all) => `<li class="cs-counter__step${i === all.length - 1 ? " cs-counter__step--done" : ""}"><span class="cs-counter__v" dir="ltr">${esc(x.v)}</span><span class="cs-counter__l">${esc(x.l)}</span></li>`).join("\n          ")}
+        </ol>
+        ${d.outcome.paras.map((x) => `<p class="cs-para">${caseRich(lang, x)}</p>`).join("\n        ")}
+        <p class="pullquote cs-highlight">${esc(d.outcome.highlight)}</p>
+      </div>
+    </section>
+
+    <section class="section section--dark" aria-labelledby="cs-prevent">
+      <div class="container cs-prose">
+        <h2 class="section-title" id="cs-prevent">${esc(d.prevent.title)}</h2>
+        <p class="cs-lead">${esc(d.prevent.intro)}</p>
+        ${notes(d.prevent.items)}
+        <p class="cs-back"><a href="${csUrl(lang)}">${esc(h.portalLink)} <span aria-hidden="true">${fwd(lang)}</span></a></p>
+      </div>
+    </section>
+${caseFinalCta(lang)}
+  </main>` + footer(lang) + docEnd();
+}
+
+/* شبكة الخبرة ونسب النجاح — كتلة الرئيسية نفسها، تُعاد في دراسات الحالة
+   («شريط الخبرات ونسب النجاح» في مستند الحالات). مصدر واحد للأرقام وتسمياتها:
+   home.metrics تأتي من claims في site.js، واختبار «each headline figure carries
+   one consistent label» يفشل إن ظهر رقم بتسمية أخرى في أي صفحة.
+   `mod` يضيف صنف الشريط الأفقي؛ بلاه تخرج الكتلة بايتًا ببايت كما كانت. */
+function metricsGrid(lang, mod = "") {
+  const h = home[lang];
+  return `<div class="metrics-grid${mod ? " " + mod : ""}">
+          <div class="metrics-grid__cell metrics-grid__feature">
+            <span class="metrics-grid__feature-eyebrow">${esc(h.experience.rankEyebrow)}</span>
+            <div class="metrics-grid__feature-main">
+              <span class="metrics-grid__rank" dir="ltr">${esc(h.experience.rankValue)}</span>
+              <span class="metrics-grid__feature-text">${esc(h.experience.rankText)}</span>
+            </div>
+          </div>
+          <div class="metrics-grid__cell metrics-grid__cell--top"><span class="metrics-grid__value" dir="ltr">${esc(h.metrics[0].v)}</span><span class="metrics-grid__label">${esc(h.metrics[0].l)}</span></div>
+          <div class="metrics-grid__cell metrics-grid__cell--accent"><span class="metrics-grid__value" dir="ltr">${esc(h.metrics[2].v)}</span><span class="metrics-grid__label">${esc(h.metrics[2].l)}</span></div>
+          <div class="metrics-grid__cell metrics-grid__cell--cases"><span class="metrics-grid__value" dir="ltr">${esc(h.metrics[1].v)}</span><span class="metrics-grid__label">${esc(h.metrics[1].l)}</span></div>
+          <div class="metrics-grid__cell metrics-grid__cell--foot"><span class="metrics-grid__index" dir="ltr">01</span><span class="metrics-grid__principle">${esc(h.experience.principle)}</span></div>
+        </div>`;
 }
 
 /* ---------- Service hero image ----------
@@ -2127,6 +2457,7 @@ function rwPortalPage(lang) {
         <ul class="cases cases--linked rw-cards">
             ${featured}
         </ul>${otherList}
+        <p class="section-foot"><a class="btn btn--ghost" href="${csUrl(lang)}">${esc(csHub[lang].portalLink)}<span class="btn__ic" aria-hidden="true">${fwd(lang)}</span></a></p>
       </div>
     </section>
 
@@ -3563,8 +3894,11 @@ function serviceRows(lang, rows) {
 
    Rows are cut from one ordered list rather than four hand-kept ones, so adding
    a logo never means rebalancing four arrays by hand. */
-function trustWall(lang) {
+function trustWall(lang, head) {
   const t = ui[lang];
+  /* محور دراسات الحالة يعرض الجدار نفسه بعنوان المستند «عملاء سبق التعاون
+     معهم»؛ الملاحظة تبقى واحدة. */
+  const tw = { ...t.trustWall, ...(head || {}) };
   const rows = 4;
   const perRow = Math.ceil(trustLogos.length / rows);
   const cells = (items, hidden) => items.map((logo) => `<li class="tw__item">
@@ -3600,9 +3934,9 @@ function trustWall(lang) {
   return `
     <section class="section section--light trust-wall" aria-labelledby="trust-title">
       <div class="container">
-        ${sectionHead(t.trustWall.eyebrow, "trust-title", t.trustWall.title, t.trustWall.note, "")}
+        ${sectionHead(tw.eyebrow, "trust-title", tw.title, tw.note, "")}
       </div>
-      <div class="tw" role="group" aria-label="${esc(t.trustWall.title)}">${lanes}
+      <div class="tw" role="group" aria-label="${esc(tw.title)}">${lanes}
       </div>
     </section>
 `;
@@ -4509,6 +4843,12 @@ function build() {
           injectLangSwitch(rwSectionPage(lang, p.key), rwUrl(other, p.slug)));
       }
     }
+    // دراسات الحالة: المحور والحالات الموثّقة
+    write(outPath(lang, "case-studies/index.html"), injectLangSwitch(caseStudiesHub(lang), csUrl(other)));
+    for (const c of csCases) {
+      write(outPath(lang, `case-studies/${c.slug}/index.html`),
+        injectLangSwitch(documentedCasePage(lang, c), csUrl(other, c.slug)));
+    }
     // illustrative ransomware cases
     for (const c of ransomwareCases) {
       write(outPath(lang, `services/ransomware/cases/${c.slug}.html`),
@@ -4597,6 +4937,11 @@ function llmsTxt() {
   const art = (lang) => posts
     .map((p) => `- [${p[lang].title}](${absPost(lang, p.slug)}): ${p[lang].excerpt}`)
     .join("\n");
+  // دراسات الحالة: المحور ثم الموثّقة؛ التوضيحية لا تُدرج هنا كي لا يقرأها
+  // محرّك إجابات منزوعةً من وسمها على أنها حالات عملاء.
+  const cs = (lang) => [`- [${csHub[lang].title}](${absCs(lang)}): ${csHub[lang].metaDesc}`]
+    .concat(csCases.map((c) => `- [${c[lang].title.replace(/\u200E/g, "")}](${absCs(lang, c.slug)}): ${c[lang].metaDesc.replace(/\u200E/g, "")}`))
+    .join("\n");
   const section = (heading, body) => (body ? `\n## ${heading}\n\n${body}\n` : "");
   return `# Zero 2 One Data Recovery — من الصفر إلى الواحد
 
@@ -4617,7 +4962,7 @@ Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 ## Services (English)
 
 ${svc("en")}
-${section("Ransomware attacks (English)", rw("en"))}${section("Areas served (English)", cty("en"))}${section("Guides (English)", art("en"))}
+${section("Ransomware attacks (English)", rw("en"))}${section("Case studies (English)", cs("en"))}${section("Areas served (English)", cty("en"))}${section("Guides (English)", art("en"))}
 ## العربية (Arabic)
 
 - [الرئيسية](${absHome("ar")}): نظرة عامة، الخدمات، آلية العمل، الأسئلة الشائعة.
@@ -4627,7 +4972,7 @@ ${section("Ransomware attacks (English)", rw("en"))}${section("Areas served (Eng
 ## الخدمات (Arabic)
 
 ${svc("ar")}
-${section("هجمات الفدية (Arabic)", rw("ar"))}${section("المناطق التي نخدمها (Arabic)", cty("ar"))}${section("أدلة ومقالات (Arabic)", art("ar"))}
+${section("هجمات الفدية (Arabic)", rw("ar"))}${section("دراسات الحالة (Arabic)", cs("ar"))}${section("المناطق التي نخدمها (Arabic)", cty("ar"))}${section("أدلة ومقالات (Arabic)", art("ar"))}
 ## Notes
 
 - Stop using the affected device immediately; every write reduces recovery odds.
@@ -4661,6 +5006,8 @@ function sitemap() {
     add((l) => absSvc(l, s.slug));
   }
   if (rwOn()) for (const p of RW_PAGES) add((l) => absRw(l, p.slug));
+  add((l) => absCs(l));
+  for (const c of csCases) add((l) => absCs(l, c.slug));
   for (const c of ransomwareCases) add((l) => absCase(l, c.slug));
   for (const c of cities) add((l) => absCity(l, c.slug));
   // The 404 page is deliberately absent: it is noindex, and listing a noindex
