@@ -15,7 +15,8 @@
 # =============================================================================
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PORT=8098
+# Overridable: another program may already hold the default port.
+PORT="${REDIRECT_MAP_PORT:-8098}"
 WORK=$(mktemp -d /tmp/redirect-map.XXXXXX)
 B="http://127.0.0.1:$PORT"
 pass=0; fail=0
@@ -26,6 +27,10 @@ if [ ! -x /usr/sbin/httpd ] || [ ! -f /usr/libexec/apache2/mod_rewrite.so ]; the
 fi
 
 cleanup() { /usr/sbin/httpd -f "$WORK/httpd.conf" -k stop 2>/dev/null; sleep 1; rm -rf "$WORK"; }
+if curl -s -o /dev/null -m 2 "$B/"; then
+  echo "Port $PORT is already in use. Run: REDIRECT_MAP_PORT=8193 bash tests/redirect-map.sh"
+  rm -rf "$WORK"; exit 1
+fi
 trap cleanup EXIT
 
 # Test the real artifact, not the working tree: this is what gets uploaded.
@@ -86,13 +91,13 @@ expect "/hard-drive-data-recovery/" 301 /services/hdd.html
 expect "/solid-state-drive-data-recovery-services/" 301 /services/ssd-nvme.html
 
 echo "Arabic keyword map:"
-expect "/ar/$(enc 'استعادة-البيانات-بعد-فيروس-الفدية')/" 301 /services/ransomware.html
+expect "/ar/$(enc 'استعادة-البيانات-بعد-فيروس-الفدية')/" 301 /ransomware/
 expect "/ar/$(enc 'استرجاع-بيانات-الجوال')/" 301 /services/phones.html
 expect "/ar/$(enc 'استعادة-تسجيلات-كاميرا-مراقبة')/" 301 /services/cctv.html
 expect "/ar/$(enc 'استرجاع-فلاش-ميموري')/" 301 /services/memory-cards.html
 
 echo "English keyword map:"
-expect "/ransomware-recovery/" 301 /services/ransomware.html
+expect "/ransomware-recovery/" 301 /ransomware/
 expect "/raid-data-recovery/" 301 /services/raid-servers.html
 expect "/sd-card-recovery/" 301 /services/memory-cards.html
 expect "/mobile-phone-recovery/" 301 /services/phones.html
@@ -103,11 +108,23 @@ echo "Generic /ar/ strip still works:"
 expect "/ar/" 301 /
 expect "/ar/contact.html" 301 /contact.html
 
+echo "Services hub: a real page at the folder address, one address only:"
+expect "/services/" 200
+expect "/en/services/" 200
+expect "/services/index.html" 301 /services/
+expect "/en/services/index.html" 301 /en/services/
+
+echo "Old site articles moved to the blog:"
+expect "/articles/" 301 /blog/
+expect "/articles/what-is-raid.html" 301 /blog/
+expect "/en/articles/" 301 /blog/en/
+
 echo "Live pages must never be hijacked:"
 for p in / /en/ /contact.html /privacy.html /404.html \
          /services/hdd.html /services/phones.html /services/memory-cards.html \
          /cities/riyadh.html /cities/jeddah.html /cities/dammam.html \
-         /articles/ /articles/what-is-raid.html /en/articles/ /en/cities/dammam.html \
+         /ransomware/ /en/ransomware/ /ransomware/first-steps/ /en/cities/dammam.html \
+         /case-studies/ /en/case-studies/ /case-studies/rox-ransomware-43000-files/ \
          /assets/css/main.css /sitemap.xml /robots.txt /llms.txt; do
   expect "$p" 200
 done

@@ -58,6 +58,14 @@ const config = {
   // Location pill target + display. NOTE: site content is Riyadh-branded while the
   // brand's registered address is Riyadh — mapsUrl points to a brand search; adjust if needed.
   mapsUrl: "https://maps.app.goo.gl/3Pa3LR1e7HWd6fko9",
+  /* عنوان المختبر كما أعطاه العميل (ديسمبر 2026). هذا الجزء للمخطّط
+     (PostalAddress) وllms.txt؛ والسطر المعروض للزائر footer.addressLine في ui.
+     الاثنان عنوان واحد: من يعدّل أحدهما يعدّل الآخر. لا رمز بريدي هنا حتى
+     يعطيه العميل. الاسم الإنكليزي للمجمع ترجمة، لا اسم رسمي مؤكّد. */
+  address: {
+    ar: { street: "مجمع الكمبيوترات، الدور السابع، حي العليا", city: "الرياض" },
+    en: { street: "7th floor, Computer Complex, Al Olaya", city: "Riyadh" }
+  },
   timezone: "Asia/Riyadh", // GMT+3 — used for the footer local-time clock
   geo: { lat: "24.68148", lng: "46.6908087" }, // Riyadh — the lab
   // Social profiles. These URLs are the *live* accounts and double as the JSON-LD
@@ -167,7 +175,7 @@ const ui = {
       services: "الخدمات", location: "الموقع", quick: "روابط سريعة",
       home: "الرئيسية", process: "آلية العمل", faq: "الأسئلة الشائعة",
       hours: "ساعات العمل", hoursValue: "السبت — الخميس · 10:00 صباحًا — 10:00 مساءً",
-      addressLine: "الرياض — السعودية",
+      addressLine: "السعودية، الرياض، حي العليا، مجمع الكمبيوترات، الدور السابع",
       rights: "جميع الحقوق محفوظة", backTop: "العودة للأعلى",
       tagline: "استعادة بيانات احترافية للأفراد والشركات.",
       ctaEyebrow: "كل رحلة عظيمة تبدأ بخطوة",
@@ -269,7 +277,7 @@ const ui = {
       services: "Services", location: "Location", quick: "Quick links",
       home: "Home", process: "How it works", faq: "FAQ",
       hours: "Working hours", hoursValue: "Sat — Thu · 10:00 AM — 10:00 PM",
-      addressLine: "Riyadh — Saudi Arabia",
+      addressLine: "7th floor, Computer Complex, Al Olaya, Riyadh, Saudi Arabia",
       rights: "All rights reserved", backTop: "Back to top",
       tagline: "Professional data recovery for individuals and businesses.",
       ctaEyebrow: "Every great journey starts with one step",
@@ -539,6 +547,12 @@ const contact = {
     successTitle: "تم استلام طلبك",
     successBody: "وصلتنا تفاصيل حالتك وسنعود إليك بأسرع وقت خلال ساعات العمل.",
     sending: "جارٍ الإرسال…",
+    fieldErrors: {
+      required: "هذا الحقل مطلوب.",
+      short: "اكتب تفاصيل أكثر قليلًا.",
+      phone: "اكتب رقم الجوال كاملًا، 9 أرقام على الأقل.",
+      email: "تحقّق من صيغة البريد، مثل name@example.com."
+    },
     errorTitle: "تعذّر الإرسال",
     errorBody: "حدث خطأ غير متوقع. يرجى المحاولة مجددًا أو التواصل معنا مباشرة عبر واتساب.",
     fields: {
@@ -574,6 +588,12 @@ const contact = {
     successTitle: "Your request was received",
     successBody: "We've got your case details and will get back to you shortly during working hours.",
     sending: "Sending…",
+    fieldErrors: {
+      required: "This field is required.",
+      short: "Please add a little more detail.",
+      phone: "Enter the full phone number, at least 9 digits.",
+      email: "Check the email format, such as name@example.com."
+    },
     errorTitle: "Couldn't send",
     errorBody: "Something went wrong. Please try again, or reach us directly on WhatsApp.",
     fields: {
@@ -740,9 +760,19 @@ const privacy = {
 
    To turn each section on, fill the array and run `node build/generate.js`.
 
-   testimonials: { ar: {quote, name, role}, en: {quote, name, role} }
+   testimonials: { ar: {quote, name, role}, en: {quote, name, role},
+                   original: "ar" | "en", source: { ar, en, url } }
+     - quote is the customer's own words, unedited apart from typos. The other
+       language is our translation: `original` makes the page say so.
      - name/role may be partly anonymised ("م. خالد" / "شركة مقاولات، الرياض").
+       role is optional.
+     - source is optional: where the review was published, e.g.
+       { ar: "مراجعة على Google", en: "Google review", url: "https://…" }.
      - only publish with the customer's permission.
+     - no star ratings and no Review/AggregateRating schema: Google does not
+       show stars for reviews a business hosts about itself, and marking them up
+       anyway breaches its structured-data policy.
+     - a missing quote or name fails the build, so half an entry cannot ship.
    clientLogos:  { name, file }  → file lives in assets/img/clients/<file>.webp
    labPhotos:    { file, ar: {alt}, en: {alt} } → assets/img/lab/<file>.webp
      - alt text must describe the photo, not repeat keywords.

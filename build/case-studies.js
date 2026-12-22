@@ -34,6 +34,15 @@ const hub = {
     statsLabel: "الخبرة ونسب النجاح",
     firstStepsBtn: "ماذا أفعل الآن؟",
     portalLink: "كل دراسات الحالة، ومنها حالات موثّقة من عملائنا",
+    all: "كل دراسات الحالة",
+    /* مدخل الرئيسية */
+    home: {
+      eyebrow: "دراسات الحالة",
+      title: "شاهد كيف عملنا على حالة حقيقية",
+      note: "ماذا حدث، وماذا جُرّب قبل الوصول إلينا، وكيف عملنا، وما الذي عاد فعلًا.",
+    },
+    /* مدخل صفحات قسم الفدية وقائمته */
+    callout: "حالة موثّقة من ملفاتنا",
     documented: {
       eyebrow: "حالات موثّقة",
       title: "من ملفات عملائنا",
@@ -62,6 +71,13 @@ const hub = {
     statsLabel: "Experience and success rates",
     firstStepsBtn: "What do I do now?",
     portalLink: "All case studies, including documented client cases",
+    all: "All case studies",
+    home: {
+      eyebrow: "Case studies",
+      title: "See how we worked on a real case",
+      note: "What happened, what was tried before it reached us, how we worked, and what actually came back.",
+    },
+    callout: "A documented case from our files",
     documented: {
       eyebrow: "Documented cases",
       title: "From our case files",

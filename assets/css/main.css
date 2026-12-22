@@ -255,6 +255,16 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 /* ---- 6.1 قوائم التنقل المنسدلة: الخدمات وهجمات الفدية --------------------
    لوحة بيضاء فوق الشريط الزجاجي بألوان الموقع نفسها؛ لا ألوان جديدة. */
 .nav__list { align-items: center; }
+.nav__list > li > a, .nav__row > a { white-space: nowrap; }
+/* بين حدّ الجوال (900) و1180 يضيق الشريط عن ستة بنود. */
+@media (max-width: 1180px) {
+  .nav__list { gap: 16px; }
+  .nav__item--wide { display: none; }
+}
+@media (max-width: 1024px) {
+  .nav__list { gap: 10px; }
+  .nav__list > li > a, .nav__row > a { font-size: 0.84rem; }
+}
 .nav__item--menu { position: relative; }
 .nav__row { display: inline-flex; align-items: center; gap: 2px; }
 .nav__toggle {
@@ -1078,6 +1088,16 @@ body.drawer-open { overflow: hidden; }
   margin-bottom: 1rem;
 }
 .svc-hero .hero__title { margin-bottom: 1.5rem; }
+/* `.hero` has no bottom padding: on service pages the trust strip closes it, and
+   a two-column hero is centred in its own min-height. A hero that ends in text or
+   a button has neither, so its last line sat on the section's edge. */
+.svc-hero > .container:last-child:not(.hero__inner) { padding-bottom: clamp(32px, 4vw, 56px); }
+.svc-hero > .container:last-child:has(> .trust-strip) { padding-bottom: 0; }
+/* Otherwise the lead's own margin adds to that padding and the hero ends too low. */
+.svc-hero > .container:last-child > .hero__lead:last-child { margin-bottom: 0; }
+@media (max-width: 1000px) {
+  .svc-hero > .hero__inner:last-child:not(.cs-hub-hero):not(.cs-case-hero) { padding-bottom: clamp(32px, 4vw, 56px); }
+}
 
 /* Trust strip (dark, three inline metrics under the service hero) */
 .trust-strip {
@@ -1302,8 +1322,13 @@ body.drawer-open { overflow: hidden; }
   place-items: center; background: var(--bg-dark);
   /* Fade on opacity only — `visibility` can't be composited on the GPU and
      shows up as a janky/non-composited animation. main.js removes the node. */
+     shows up as a janky/non-composited animation. main.js removes the node. */
   transition: opacity .5s var(--ease);
+  /* شبكة أمان بلا JavaScript: إن لم يصل main.js رفعت هذه الحركة الشاشة بنفسها.
+     main.js يرفعها خلال ثانيتين ونصف على الأكثر من بدئه، فـ5 ثوانٍ لا تسبقه. */
+  animation: preloader-failsafe .4s linear 5s forwards;
 }
+@keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
 /* Second visit onward in the same session: no splash at all. */
 .no-splash .preloader { display: none; }
 .preloader.is-done { opacity: 0; pointer-events: none; }
@@ -1659,16 +1684,25 @@ body.drawer-open { overflow: hidden; }
 .takeaways__list li::marker { color: var(--accent-ink); }
 
 /* ---- Testimonials / logos / lab photos (render only when data exists) --- */
-.tst { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 2.4vw, 32px); list-style: none; padding: 0; }
+/* عدد الأعمدة يتبع عدد الآراء (tst--1/2/3): رأي واحد لا يجلس في ثلث صفّ فارغ. */
+.tst { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px); list-style: none; padding: 0; margin: 0; }
+.tst--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tst--1 { grid-template-columns: minmax(0, 760px); }
 .tst__item {
-  border: 1px solid var(--border-light); border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.3); padding: clamp(24px, 2.5vw, 32px);
-  display: flex; flex-direction: column; gap: 1rem;
+  border: 1px solid var(--border-dark); border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04); padding: clamp(24px, 2.5vw, 32px);
+  display: flex; flex-direction: column; gap: 1.4rem;
 }
-.tst__quote { font-size: 1.02rem; line-height: 1.75; color: var(--ink); }
-.tst__who { margin-top: auto; display: flex; flex-direction: column; }
-.tst__name { font-weight: 650; }
-.tst__role { color: var(--muted-light); font-size: 0.85rem; }
+/* علامة الاقتباس بخطّ الموقع نفسه وبلون الهوية؛ زخرفة لا يقرؤها قارئ الشاشة. */
+.tst__item::before {
+  content: "\201D"; content: "\201D" / "";
+  height: 0.55em; font-size: 3.4rem; font-weight: 650; line-height: 1; color: var(--accent);
+}
+.tst__quote { margin: 0; font-size: 1.05rem; line-height: 1.85; color: var(--white); }
+.tst__who { margin: auto 0 0; padding-top: 1.1rem; border-top: 1px solid var(--border-dark); display: flex; flex-direction: column; gap: 0.2rem; }
+.tst__name { font-weight: 650; color: var(--white); }
+.tst__role, .tst__meta { color: var(--muted-dark); font-size: 0.85rem; }
+a.tst__meta { align-self: flex-start; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .logos__label { font-size: var(--fs-label); font-weight: 650; letter-spacing: 0.1em; color: var(--accent); }
 .logos__row { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: clamp(24px, 4vw, 56px); list-style: none; padding: 0; }
 .logos__item img { height: 44px; width: auto; opacity: 0.75; filter: grayscale(1); transition: opacity .25s var(--ease), filter .25s var(--ease); }
@@ -1718,10 +1752,12 @@ body.drawer-open { overflow: hidden; }
 .nf .hero__title { margin-top: 1rem; }
 
 @media (max-width: 1024px) {
-  .devices, .tst, .lab { grid-template-columns: repeat(2, 1fr); }
+  .devices, .lab { grid-template-columns: repeat(2, 1fr); }
+  .tst--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .devices, .tst, .lab, .how { grid-template-columns: 1fr; }
+  .devices, .lab, .how { grid-template-columns: 1fr; }
+  .tst { grid-template-columns: minmax(0, 1fr); }
   .post-card__link { grid-template-columns: auto minmax(0, 1fr); row-gap: 0.9rem; }
   .post-card__more { grid-column: 2; justify-self: start; }
 }
@@ -1757,13 +1793,13 @@ body.drawer-open { overflow: hidden; }
   background: var(--accent);
 }
 .checklist--avoid .checklist__item::before {
-  background: none;
-  width: 12px; height: 12px; top: 0.42em;
-  border-inline-start: 2px solid var(--warning);
-  border-top: 2px solid var(--warning);
-  transform: rotate(45deg); border-radius: 0;
+  --x: var(--warning);
+  width: 13px; height: 13px; top: 0.45em; border-radius: 0;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--x) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--x) 43% 57%, transparent 57%);
 }
-.section--dark .checklist--avoid .checklist__item::before { border-color: var(--accent); }
+.section--dark .checklist--avoid .checklist__item::before { --x: var(--accent); }
 
 /* فقرات نصّية طويلة داخل قسم: عمود قراءة محدود لا بعرض الحاوية.
    السطر الأطول من ~90 محرفًا يُتعب العين ويجعل الرجوع لأول السطر تخمينًا. */
@@ -2381,6 +2417,44 @@ body:has(.consent) .wa-fab { bottom: calc(clamp(12px, 3vw, 24px) + 11.5rem); }
 .cs-highlight { margin-top: clamp(24px, 3vw, 36px); font-size: var(--fs-h3); }
 .cs-back { margin-top: clamp(32px, 4vw, 52px); font-weight: 600; }
 
+/* رابط «كل دراسات الحالة» تحت بطاقة الرئيسية وفي «من نحن». */
+.cs-all { margin-top: clamp(24px, 3vw, 36px); font-weight: 650; }
+.cs-all a { display: inline-flex; align-items: center; gap: 0.45em; min-height: 44px; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.section--dark .cs-all a { color: var(--accent); }
+
+/* صفحة الخدمات: ما يراه الزائر ← الخدمة. الرابط يغطّي الصفّ كله. */
+.svc-match { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px clamp(16px, 2vw, 28px); }
+.svc-match__item {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  padding: clamp(18px, 2vw, 26px); border: 1px solid var(--border-light); border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.35); font-size: 1.05rem; font-weight: 600; line-height: 1.65;
+  transition: border-color .25s var(--ease);
+}
+.svc-match__item:hover, .svc-match__item:focus-within { border-color: var(--accent-ink); }
+.svc-match__item a { color: inherit; }
+.svc-match__to { font-size: 0.9rem; color: var(--accent-ink); }
+@media (max-width: 760px) { .svc-match { grid-template-columns: minmax(0, 1fr); } }
+
+/* صفحات الفدية P03–P07: العوامل وقائمتا «احتفظ» و«تجنّب». */
+.rw-factors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rw-prepare .checklist { grid-template-columns: minmax(0, 1fr); }
+.rw-prepare .case-out__h { margin-top: 0; }
+@media (max-width: 760px) { .rw-factors { grid-template-columns: minmax(0, 1fr); } }
+
+/* مدخل الحالة الموثّقة من صفحات قسم الفدية: سطر واحد، والرابط يغطّيه كله. */
+.cs-callout {
+  position: relative; margin-top: clamp(28px, 3.4vw, 44px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(16px, 2vw, 28px);
+  padding: clamp(18px, 2vw, 26px) clamp(20px, 2.4vw, 32px);
+  border: 1px solid var(--border-light); border-inline-start: 3px solid var(--accent-ink);
+  border-radius: var(--radius); background: rgba(255, 255, 255, 0.35);
+  transition: border-color .25s var(--ease);
+}
+.cs-callout:hover, .cs-callout:focus-within { border-color: var(--accent-ink); }
+.cs-callout__title { flex: 1 1 22rem; margin: 0; font-weight: 650; line-height: 1.6; }
+.cs-callout__title a { color: inherit; }
+.cs-callout .rw-card__go { margin-top: 0; align-self: center; }
+
 /* عدّاد فك التشفير: ثلاث لحظات من العمل، والأخيرة بلون الإنجاز. السهم زخرفة:
    «/ ""» يُسكته عند قارئ الشاشة، والترتيب يحمله <ol> نفسه. */
 .cs-counter {
@@ -2428,4 +2502,4 @@ body:has(.consent) .wa-fab { bottom: calc(clamp(12px, 3vw, 24px) + 11.5rem); }
     display: grid; place-items: center;
   }
 }
-@media (prefers-reduced-motion: reduce) { .cs-feature { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cs-feature, .cs-callout, .svc-match__item { transition: none; } }

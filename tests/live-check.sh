@@ -61,7 +61,8 @@ echo "2. Pages that must load"
 for p in / /en/ /contact.html /privacy.html /404.html \
          /services/hdd.html /services/phones.html /services/memory-cards.html \
          /cities/riyadh.html /cities/jeddah.html /cities/dammam.html \
-         /articles/ /en/articles/; do
+         /services/ /en/services/ /ransomware/ /en/ransomware/ \
+         /case-studies/ /en/case-studies/; do
   check "$p" "$(code "$p")" 200
 done
 
@@ -76,6 +77,8 @@ echo "3. Legacy URLs that must redirect (not 404)"
 RAID="/ar/raid-%D8%A7%D8%B3%D8%AA%D8%B9%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%85%D9%86-%D8%A3%D9%86%D8%B8%D9%85%D8%A9/"
 HDD="/ar/%D9%83%D9%8A%D9%81-%D8%AA%D8%B3%D8%AA%D8%B9%D9%8A%D8%AF-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%D9%83-%D9%85%D9%86-%D9%82%D8%B1%D8%B5-%D8%B5%D9%84%D8%A8-%D9%87%D8%A7%D8%B1%D8%AF-%D8%AF%D9%8A%D8%B3%D9%83/"
 check "/ar/ (prefix strip)"          "$(code /ar/)" 301
+check "/articles/ (moved to the blog)"    "$(code /articles/)" 301
+check "/en/articles/ (moved to the blog)" "$(code /en/articles/)" 301
 check "/ar/raid-… (Osool RAID page)" "$(code "$RAID")" 301
 check "/ar/كيف-تستعيد-… (Osool HDD)" "$(code "$HDD")" 301
 check "/hard-drive-data-recovery/"   "$(code /hard-drive-data-recovery/)" 301

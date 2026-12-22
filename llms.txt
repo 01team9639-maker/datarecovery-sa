@@ -5,7 +5,7 @@
 > ransomware-encrypted systems. Diagnosis first, full confidentiality, 25+ years
 > of experience. The site is bilingual: Arabic at the root (/) and English (/en/).
 
-Contact: info@datarecovery-sa.com · +966 53 101 0903 · Riyadh, Saudi Arabia
+Contact: info@datarecovery-sa.com · +966 53 101 0903 · 7th floor, Computer Complex, Al Olaya, Riyadh, Saudi Arabia
 Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 
 ## English
@@ -16,6 +16,7 @@ Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 
 ## Services (English)
 
+- [Data Recovery Services](https://datarecovery-sa.com/en/services/): Eight data recovery services: hard drives, SSDs, RAID, phones, CCTV, memory cards, deleted files and ransomware. Start from what you see and find the right one.
 - [Hard drives](https://datarecovery-sa.com/en/services/hdd.html): Hard drive data recovery for clicking hard drive recovery and unreadable hard drive. Recover data from an external hard drive and laptop hard drive.
 - [SSD & NVMe](https://datarecovery-sa.com/en/services/ssd-nvme.html): Solid-state drive recovery and internal SSD data recovery. Expert SSD firmware failure recovery, retrieve data from formatted SSD, repair and recover SSD drive.
 - [RAID & servers](https://datarecovery-sa.com/en/services/raid-servers.html): RAID data recovery service & server data recovery services. We offer NAS server data recovery, SAN storage data recovery & enterprise server data recovery.
@@ -54,6 +55,7 @@ Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 
 ## الخدمات (Arabic)
 
+- [خدمات استعادة البيانات](https://datarecovery-sa.com/services/): ثماني خدمات لاستعادة البيانات من الأقراص وSSD وRAID والهواتف وكاميرات المراقبة وبعد الفدية. ابدأ مما تراه على جهازك واعرف الخدمة المناسبة.
 - [الأقراص الصلبة](https://datarecovery-sa.com/services/hdd.html): استرجاع بيانات الأقراص الصلبة التالفة أو التي لا تعمل—أعطال ميكانيكية، إلكترونية ومنطقية. تشخيص أولاً قبل أي محاولة. الرياض، السعودية.
 - [SSD وNVMe](https://datarecovery-sa.com/services/ssd-nvme.html): استعادة بيانات أقراص SSD وNVMe وM.2 عند تعطل القرص أو اختفاء الملفات. تعامل متخصص مع مشاكل الـFirmware ووحدات التحكم. الرياض، السعودية.
 - [RAID والخوادم](https://datarecovery-sa.com/services/raid-servers.html): استعادة بيانات مصفوفات RAID والخوادم وأنظمة NAS وSAN للشركات. تحليل المصفوفة قبل أي إعادة بناء. الرياض، السعودية.

@@ -386,10 +386,53 @@
       submitLabel.textContent = on ? attr("data-sending") : submitText;
     };
 
+    /* رسائل التحقق بلغة الصفحة عند كل حقل بدل فقاعة المتصفح. noValidate يُضبط
+       هنا لا في HTML: من يزور بلا JavaScript يبقى له تحقّق المتصفح. وبدونه كان
+       المتصفح يوقف submit قبل أن يصل إلينا، فلا يُسجَّل form_error أصلًا. */
+    form.noValidate = true;
+    var fieldMsg = function (el) {
+      var v = el.validity;
+      if (v.valueMissing || !el.value.trim()) return attr("data-msg-required");
+      if (el.type === "email") return attr("data-msg-email");
+      if (el.type === "tel") return attr("data-msg-phone");
+      return attr("data-msg-short");
+    };
+    var markField = function (el) {
+      var id = el.id + "-err";
+      var box = document.getElementById(id);
+      // حقل مطلوب فيه مسافات فقط يجتاز required في المتصفح ويرفضه الخادم.
+      var bad = !el.validity.valid || (el.required && !el.value.trim());
+      if (bad) {
+        if (!box) {
+          box = document.createElement("p");
+          box.className = "field__err";
+          box.id = id;
+          el.insertAdjacentElement("afterend", box);
+        }
+        box.textContent = fieldMsg(el);
+        el.setAttribute("aria-invalid", "true");
+        el.setAttribute("aria-describedby", id);
+      } else if (box) {
+        box.parentNode.removeChild(box);
+        el.removeAttribute("aria-invalid");
+        el.removeAttribute("aria-describedby");
+      }
+      return !bad;
+    };
+    var checked = Array.prototype.filter.call(form.elements, function (el) {
+      return el.id && el.willValidate && el.name !== "website" && /^(?:INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+    });
+    var recheck = function (e) {
+      if (e.target.getAttribute("aria-invalid") === "true") markField(e.target);
+    };
+    form.addEventListener("input", recheck);
+    form.addEventListener("change", recheck);
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
+      var invalid = checked.filter(function (el) { return !markField(el); });
+      if (invalid.length) {
+        invalid[0].focus();
         if (window.z2oTrack) window.z2oTrack("form_error", form, { error_kind: "validation" });
         return;
       }
