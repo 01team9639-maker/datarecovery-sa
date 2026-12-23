@@ -760,18 +760,20 @@ const privacy = {
 
    To turn each section on, fill the array and run `node build/generate.js`.
 
-   testimonials: { ar: {quote, name, role}, en: {quote, name, role},
-                   original: "ar" | "en", source: { ar, en, url } }
+   testimonials: { ar: {topic, quote, name, role}, en: {topic, quote, name, role},
+                   stars: 5, original: "ar" | "en", source: { ar, en, url } }
      - quote is the customer's own words, unedited apart from typos. The other
        language is our translation: `original` makes the page say so.
      - name/role may be partly anonymised ("م. خالد" / "شركة مقاولات، الرياض").
        role is optional.
+     - topic (optional) is our label for what the review is about, not the customer's words.
+     - stars (optional) is the rating the customer gave, shown as text only.
      - source is optional: where the review was published, e.g.
        { ar: "مراجعة على Google", en: "Google review", url: "https://…" }.
      - only publish with the customer's permission.
-     - no star ratings and no Review/AggregateRating schema: Google does not
-       show stars for reviews a business hosts about itself, and marking them up
-       anyway breaches its structured-data policy.
+     - no Review/AggregateRating schema: Google does not show stars for reviews a
+       business hosts about itself, and marking them up anyway breaches its
+       structured-data policy.
      - a missing quote or name fails the build, so half an entry cannot ship.
    clientLogos:  { name, file }  → file lives in assets/img/clients/<file>.webp
    labPhotos:    { file, ar: {alt}, en: {alt} } → assets/img/lab/<file>.webp
@@ -779,7 +781,42 @@ const privacy = {
      - source images at 1600px wide; the build emits WebP + srcset + lazy loading.
    ========================================================================== */
 const socialProof = {
-  testimonials: [],
+  /* From the client's document (Reviews tab), 2026-12-23. The first was matched on
+     the public Google listing; Google shows a signed-out visitor only five reviews,
+     so the other five were not, and none carries a per-review `source`. The section
+     links to the listing instead. "Osool" is the former name: quotes keep it. */
+  testimonials: [
+    {
+      stars: 5, original: "ar",
+      ar: { topic: "سيرفر تعرّض لاختراق", name: "Ahmed Arandas", quote: "ماشاء الله عمل احترافي جدا في استرجاع البيانات. سيرفر حدث عليه اختراق وكل الشركات قالوا لنا ما في أمل البيانات ترجع، ورحنا لهم ماشاء الله عليهم أنجزوا لنا العمل في أسرع وقت ورجعوا البيانات مثل أول. ونشكر الأخ أبو زياد على احترافيته وحسن تعامله." },
+      en: { topic: "A hacked server", name: "Ahmed Arandas", quote: "Mashallah, very professional work in recovering the data. Our server was hacked and every company told us there was no hope of getting the data back. We went to them and, mashallah, they finished the job very quickly and brought the data back as it was before. We thank Abu Ziad for his professionalism and kind manner." }
+    },
+    {
+      stars: 5, original: "ar",
+      ar: { topic: "هجوم فدية وقواعد بيانات", name: "A dates", quote: "تعرضنا لاختراق فدية وفقدنا الأمل في استرجاع قواعد البيانات، لكن مع الأستاذ حسام والأستاذ أبو زياد بحمد الله قدرنا نرجع كل شي زي ما كان." },
+      en: { topic: "Ransomware and databases", name: "A dates", quote: "We were hit by ransomware and had lost hope of recovering our databases. But with Mr Hossam and Mr Abu Ziad, thank God, we got everything back the way it was." }
+    },
+    {
+      stars: 5, original: "ar",
+      ar: { topic: "السرية والخبرة", name: "ولاء القرني", quote: "من أفضل الشركات لاستعادة البيانات. خبرتهم الطويلة واحترافيتهم في العمل وتعاملهم مع البيانات بسرية تامة يخليني أثق بشغلهم، وأنصح أي شخص تهمه بياناته يختار أصول." },
+      en: { topic: "Confidentiality and experience", name: "Walaa Al-Qarni", quote: "One of the best data recovery companies. Their long experience, their professionalism and the complete confidentiality they treat data with make me trust their work. I advise anyone who cares about their data to choose Osool." }
+    },
+    {
+      stars: 5, original: "ar",
+      ar: { topic: "هارديسك وسرعة التنفيذ", name: "Sami Al-aqqad", role: "عميل من جدة", quote: "دوخت بالسوق وأنا بلف شهر، وجيتهم من جدة وفاجأوني بعد 4 ساعات وأشوف ملفاتي، كل شغلي وذكرياتي في الهارديسك. جزاهم الله ألف خير وإن شاء الله دايمًا بالصدارة." },
+      en: { topic: "A hard drive, done quickly", name: "Sami Al-aqqad", role: "Customer from Jeddah", quote: "I wore myself out going round the market for a month. I came to them from Jeddah, and they surprised me: 4 hours later I was looking at my files, all my work and memories on that hard drive. May God reward them a thousandfold, and may they always be in the lead." }
+    },
+    {
+      stars: 5, original: "ar",
+      ar: { topic: "السعر المناسب", name: "siralkhatim1", quote: "أصول ممتازة في الخدمة والأسعار وهم خبراء في استخراج البيانات. عندي هارديسك عايز أستخرج بياناته، ذهبت لمحل أعطاني سعر مبالغ فيه، ورجعت ودلوني على أصول، والمهندس عادل استخرج البيانات وبسعر ممتاز جدًا. نسأل الله لهم التوفيق." },
+      en: { topic: "A fair price", name: "siralkhatim1", quote: "Osool are excellent in service and prices, and they are experts in extracting data. I had a hard drive whose data I wanted out. One shop quoted me an exaggerated price, so I came back and was pointed to Osool, and engineer Adel extracted the data at a very good price. We ask God to grant them success." }
+    },
+    {
+      stars: 5, original: "ar",
+      ar: { topic: "تعامل الفريق", name: "oiu", quote: "مؤسسة من الصفر إلى الواحد (أصول سابقًا). ناس مميزين، اشتغلنا مع المهندس حسام والمهندس أبو زياد، ناس في قمة الاحترافية والاحترام والتعاون وناس واثقة من شغلها." },
+      en: { topic: "Working with the team", name: "oiu", quote: "Zero 2 One (formerly Osool). Outstanding people. We worked with engineer Hossam and engineer Abu Ziad: people of the highest professionalism, respect and cooperation, and sure of their work." }
+    }
+  ],
   clientLogos: [],
   labPhotos: []
 };

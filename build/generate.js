@@ -983,29 +983,36 @@ function testimonialsSection(lang) {
   const list = socialProof.testimonials;
   if (!list.length) return "";
   const s = {
-    ar: { eyebrow: "آراء العملاء", title: "ماذا قال من سلّمنا أجهزتهم", translated: "مترجم عن الإنجليزية" },
-    en: { eyebrow: "Testimonials", title: "What customers who trusted us say", translated: "Translated from Arabic" }
+    ar: { eyebrow: "آراء العملاء", title: "ماذا يقول من سلّمونا أجهزتهم", translated: "مترجم عن الإنجليزية", allTranslated: "الآراء مترجمة عن الإنجليزية.", former: "«أصول» في بعض الآراء هو اسمنا السابق.", rating: (n) => `التقييم ${n} من 5`, more: "كل المراجعات على خرائط Google" },
+    en: { eyebrow: "Testimonials", title: "What customers who trusted us say", translated: "Translated from Arabic", allTranslated: "Translated from Arabic.", former: "“Osool” in some reviews is our former name.", rating: (n) => `Rated ${n} out of 5`, more: "All reviews on Google Maps" }
   }[lang];
+  /* الترجمة تُعلَن: الرأي كلام صاحبه، وما ليس بلغته كلامُنا عنه. تُكتب مرة تحت
+     العنوان إن كانت الآراء كلّها مترجمة، وإلا فعند كل رأي مترجم وحده. */
+  const isTranslated = (x) => Boolean(x.original) && x.original !== lang;
+  const all = list.every(isTranslated);
+  const note = [all ? s.allTranslated : "", list.some((x) => /أصول|Osool/.test(x[lang]?.quote || "")) ? s.former : ""].filter(Boolean).join(" ");
   const card = (x, i) => {
     const d = x[lang];
     if (!d || !d.quote || !d.name) throw new Error(`site.js testimonials[${i}] needs quote and name in "${lang}"`);
-    /* الترجمة تُعلَن: الرأي كلام صاحبه، وما ليس بلغته كلامُنا عنه. */
-    const translated = x.original && x.original !== lang ? `<span class="tst__meta">${esc(s.translated)}</span>` : "";
+    const translated = !all && isTranslated(x) ? `<span class="tst__meta">${esc(s.translated)}</span>` : "";
     const source = x.source ? (x.source.url
       ? `<a class="tst__meta" href="${esc(x.source.url)}" target="_blank" rel="noopener nofollow">${esc(x.source[lang])}</a>`
       : `<span class="tst__meta">${esc(x.source[lang])}</span>`) : "";
+    const stars = x.stars ? `<p class="tst__stars" role="img" aria-label="${esc(s.rating(x.stars))}">${"★".repeat(x.stars)}</p>` : "";
     return `<li class="tst__item">
+            ${stars}${d.topic ? `<h3 class="tst__topic">${esc(d.topic)}</h3>` : ""}
             <blockquote class="tst__quote"><p>${esc(d.quote)}</p></blockquote>
-            <p class="tst__who"><span class="tst__name">${esc(d.name)}</span>${d.role ? `<span class="tst__role">${esc(d.role)}</span>` : ""}${source}${translated}</p>
+            <p class="tst__who"><span class="tst__name"><bdi>${esc(d.name)}</bdi></span>${d.role ? `<span class="tst__role">${esc(d.role)}</span>` : ""}${source}${translated}</p>
           </li>`;
   };
   return `
     <section class="section section--dark" id="testimonials" aria-labelledby="tst-title">
       <div class="container">
-        ${sectionHead(s.eyebrow, "tst-title", s.title, "", "")}
+        ${sectionHead(s.eyebrow, "tst-title", s.title, note, "")}
         <ul class="tst tst--${Math.min(list.length, 3)}">
           ${list.map(card).join("\n          ")}
         </ul>
+        <p class="tst__more"><a class="link-arrow" href="${config.mapsUrl}" target="_blank" rel="noopener">${esc(s.more)} <span aria-hidden="true">${fwd(lang)}</span></a></p>
       </div>
     </section>
 `;
