@@ -1688,19 +1688,33 @@ body.drawer-open { overflow: hidden; }
 .tst { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px); list-style: none; padding: 0; margin: 0; }
 .tst--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tst--1 { grid-template-columns: minmax(0, 760px); }
+/* بطاقة بيضاء على القسم الداكن بترتيب بطاقة المراجعة المعروف: صاحب الرأي، ثم
+   النجوم والموضوع في شارة، ثم الكلام. */
 .tst__item {
-  border: 1px solid var(--border-dark); border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.04); padding: clamp(24px, 2.5vw, 32px);
+  border-radius: var(--radius); background: var(--white); color: var(--ink);
+  padding: clamp(22px, 2.2vw, 30px);
   display: flex; flex-direction: column; gap: 1rem;
 }
-.tst__stars { margin: 0; color: var(--accent); font-size: 1.05rem; line-height: 1; letter-spacing: 0.18em; }
-.tst__topic { margin: 0; font-size: 1.1rem; font-weight: 650; line-height: 1.45; color: var(--white); }
+.tst__who { display: flex; align-items: center; gap: 14px; }
+/* الحرف 24px فيكفيه تباين 3:1 مع الأبيض، وكل الألوان الستة فوقه. */
+.tst__avatar {
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  background: #ec407a; color: #fff; font-size: 1.5rem; font-weight: 500; line-height: 1;
+}
+.tst__item:nth-child(6n+2) .tst__avatar { background: #5c6bc0; }
+.tst__item:nth-child(6n+3) .tst__avatar { background: #00897b; }
+.tst__item:nth-child(6n+4) .tst__avatar { background: #ab47bc; }
+.tst__item:nth-child(6n+5) .tst__avatar { background: #d84315; }
+.tst__item:nth-child(6n) .tst__avatar { background: #1976d2; }
+.tst__id { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; line-height: 1.45; }
+.tst__name { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.tst__role, .tst__meta { color: var(--muted-light); font-size: 0.875rem; }
+a.tst__meta { align-self: flex-start; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tst__rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tst__stars { margin: 0; color: #fbb325; font-size: 1.4rem; line-height: 1; letter-spacing: 0.04em; }
+.tst__topic { margin: 0; padding: 4px 10px; border: 1px solid rgba(6, 23, 25, 0.18); border-radius: 7px; font-size: 0.8125rem; font-weight: 600; line-height: 1.5; }
+.tst__quote { margin: 0; font-size: 1rem; line-height: 1.85; }
 .tst__more { margin: clamp(24px, 3vw, 36px) 0 0; }
-.tst__quote { margin: 0; font-size: 1.05rem; line-height: 1.85; color: var(--white); }
-.tst__who { margin: auto 0 0; padding-top: 1.1rem; border-top: 1px solid var(--border-dark); display: flex; flex-direction: column; gap: 0.2rem; }
-.tst__name { font-weight: 650; color: var(--white); }
-.tst__role, .tst__meta { color: var(--muted-dark); font-size: 0.85rem; }
-a.tst__meta { align-self: flex-start; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .logos__label { font-size: var(--fs-label); font-weight: 650; letter-spacing: 0.1em; color: var(--accent); }
 .logos__row { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: clamp(24px, 4vw, 56px); list-style: none; padding: 0; }
 .logos__item img { height: 44px; width: auto; opacity: 0.75; filter: grayscale(1); transition: opacity .25s var(--ease), filter .25s var(--ease); }

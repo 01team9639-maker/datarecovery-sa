@@ -999,10 +999,13 @@ function testimonialsSection(lang) {
       ? `<a class="tst__meta" href="${esc(x.source.url)}" target="_blank" rel="noopener nofollow">${esc(x.source[lang])}</a>`
       : `<span class="tst__meta">${esc(x.source[lang])}</span>`) : "";
     const stars = x.stars ? `<p class="tst__stars" role="img" aria-label="${esc(s.rating(x.stars))}">${"★".repeat(x.stars)}</p>` : "";
+    /* شكل بطاقة المراجعة المعروف (طلب العميل، 30 ديسمبر 2026): صاحب الرأي أولًا
+       بدائرة فيها أول حرف من اسمه، ثم النجوم، ثم كلامه. الحرف زخرفة تكرّر الاسم
+       فيُخفى عن قارئ الشاشة. لا تاريخ ولا عدد مراجعات: ليسا في مادة العميل. */
     return `<li class="tst__item">
-            ${stars}${d.topic ? `<h3 class="tst__topic">${esc(d.topic)}</h3>` : ""}
+            <div class="tst__who"><span class="tst__avatar" aria-hidden="true">${esc([...d.name][0].toUpperCase())}</span><p class="tst__id"><span class="tst__name"><bdi>${esc(d.name)}</bdi></span>${d.role ? `<span class="tst__role">${esc(d.role)}</span>` : ""}${source}${translated}</p></div>
+            <div class="tst__rating">${stars}${d.topic ? `<h3 class="tst__topic">${esc(d.topic)}</h3>` : ""}</div>
             <blockquote class="tst__quote"><p>${esc(d.quote)}</p></blockquote>
-            <p class="tst__who"><span class="tst__name"><bdi>${esc(d.name)}</bdi></span>${d.role ? `<span class="tst__role">${esc(d.role)}</span>` : ""}${source}${translated}</p>
           </li>`;
   };
   return `
