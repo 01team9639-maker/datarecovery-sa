@@ -143,6 +143,9 @@ const ui = {
       }
     },
     // قائمة هجمات الفدية (الملحق B-5).
+    /* أسماء الأقسام المشتركة في مؤشّر جانب الصفحة (main.js). عناوينها جُمل
+       تسويقية طويلة لا تصلح اسمًا في قائمة؛ وبقية الأقسام تأخذ عنوانها كما هو. */
+    rail: { problem: "المشكلة", services: "خدماتنا", process: "آلية العمل", about: "من نحن", cases: "دراسات الحالة", documented: "حالات موثّقة", illustrative: "سيناريوهات توضيحية", reviews: "آراء العملاء", clients: "عملاؤنا", faq: "الأسئلة الشائعة", contact: "تواصل معنا", next: "الخطوة التالية" },
     rwMenu: {
       toggle: "قائمة هجمات الفدية", groupStart: "ابدأ هنا", groupData: "حسب البيانات المتأثرة",
       items: { portal: "نظرة عامة على هجمات الفدية", "first-steps": "ماذا أفعل الآن؟", assessment: "تقييم حالة جديدة",
@@ -248,6 +251,7 @@ const ui = {
         phones: "Phone data recovery", "memory-cards": "Memory card and USB drive data recovery"
       }
     },
+    rail: { problem: "The problem", services: "Our services", process: "How it works", about: "About us", cases: "Case studies", documented: "Documented cases", illustrative: "Illustrative scenarios", reviews: "Testimonials", clients: "Our clients", faq: "FAQ", contact: "Contact us", next: "Next step" },
     rwMenu: {
       toggle: "Ransomware attacks menu", groupStart: "Start here", groupData: "By affected data",
       items: { portal: "Ransomware attacks overview", "first-steps": "What should I do now?", assessment: "Assess a new case",

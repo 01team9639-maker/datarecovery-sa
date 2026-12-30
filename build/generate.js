@@ -1009,7 +1009,7 @@ function testimonialsSection(lang) {
           </li>`;
   };
   return `
-    <section class="section section--dark" id="testimonials" aria-labelledby="tst-title">
+    <section class="section section--dark" id="testimonials" aria-labelledby="tst-title"${rail(lang, "reviews")}>
       <div class="container">
         ${sectionHead(s.eyebrow, "tst-title", s.title, note, "")}
         <ul class="tst tst--${Math.min(list.length, 3)}">
@@ -1103,7 +1103,7 @@ function homePage(lang) {
       </div>
     </section>
 
-    <section class="section section--light" aria-labelledby="problem-title">
+    <section class="section section--light" aria-labelledby="problem-title"${rail(lang, "problem")}>
       <div class="container">
         ${sectionHead(h.problem.eyebrow, "problem-title", h.problem.title, h.problem.noteStrong, h.problem.note)}
         <ul class="cases">
@@ -1113,7 +1113,7 @@ function homePage(lang) {
       </div>
     </section>
 
-    <section class="section section--dark" id="services" aria-labelledby="services-title">
+    <section class="section section--dark" id="services" aria-labelledby="services-title"${rail(lang, "services")}>
       <div class="container">
         ${sectionHead(h.services.eyebrow, "services-title", h.services.title, h.services.noteStrong, h.services.note)}
         <ul class="services">
@@ -1126,7 +1126,7 @@ function homePage(lang) {
       </div>
     </section>
 
-    <section class="section section--light" id="process" aria-labelledby="process-title">
+    <section class="section section--light" id="process" aria-labelledby="process-title"${rail(lang, "process")}>
       <div class="container">
         ${sectionHead(h.process.eyebrow, "process-title", h.process.title, h.process.noteStrong, "")}
         <ol class="steps">
@@ -1145,7 +1145,7 @@ function homePage(lang) {
       </div>
     </section>
 
-    <section class="section section--dark" id="about" aria-labelledby="about-title">
+    <section class="section section--dark" id="about" aria-labelledby="about-title"${rail(lang, "about")}>
       <div class="container experience__inner">
         <div class="experience__copy">
           <p class="eyebrow eyebrow--accent">${esc(about[lang].home.eyebrow)}</p>
@@ -1163,7 +1163,7 @@ function homePage(lang) {
     </section>
 
 ${homeCases(lang)}${testimonialsSection(lang)}${trustWall(lang)}
-    <section class="section section--light" id="faq" aria-labelledby="faq-title">
+    <section class="section section--light" id="faq" aria-labelledby="faq-title"${rail(lang, "faq")}>
       <div class="container">
         ${sectionHead(h.faq.eyebrow, "faq-title", h.faq.title, h.faq.noteStrong, "")}
         <div class="faq">
@@ -1180,7 +1180,7 @@ ${homeCases(lang)}${testimonialsSection(lang)}${trustWall(lang)}
 
 ${trustSections(lang)}
 
-    <section class="section contact section--accent" id="contact" aria-labelledby="contact-title">
+    <section class="section contact section--accent" id="contact" aria-labelledby="contact-title"${rail(lang, "contact")}>
       <div class="container contact__inner">
         <div class="contact__copy">
           <p class="eyebrow">${esc(h.contact.eyebrow)}</p>
@@ -1781,7 +1781,7 @@ function caseFinalCta(lang, id = "casecta-title") {
   const svc = services.find((x) => x.slug === "ransomware");
   const href = rw ? rwAssessHref(lang) : contactUrl(lang);
   return `
-    <section class="section svc-cta" id="contact" aria-labelledby="${id}">
+    <section class="section svc-cta" id="contact" aria-labelledby="${id}"${rail(lang, "next")}>
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
           <a class="btn btn--dark" href="${href}">${esc(rw ? f.btn : ui[lang].startFreeBtn)} <span aria-hidden="true">${fwd(lang)}</span></a>${rw ? `
@@ -1838,7 +1838,7 @@ function homeCases(lang) {
   if (!csCases.length) return "";
   const h = csHub[lang];
   return `
-    <section class="section section--light" id="case-studies" aria-labelledby="home-cs-title">
+    <section class="section section--light" id="case-studies" aria-labelledby="home-cs-title"${rail(lang, "cases")}>
       <div class="container">
         ${sectionHead(h.home.eyebrow, "home-cs-title", h.home.title, h.home.note, "")}
         <ul class="cs-featured">
@@ -1928,7 +1928,7 @@ function caseStudiesHub(lang) {
       </div>
     </section>
 ${caseStats(lang)}
-    <section class="section section--light" aria-labelledby="cs-doc">
+    <section class="section section--light" aria-labelledby="cs-doc"${rail(lang, "documented")}>
       <div class="container">
         ${sectionHead(h.documented.eyebrow, "cs-doc", h.documented.title, h.documented.note, "")}
         <ul class="cs-featured">
@@ -1937,7 +1937,7 @@ ${caseStats(lang)}
       </div>
     </section>
 
-    <section class="section section--dark" aria-labelledby="cs-ill">
+    <section class="section section--dark" aria-labelledby="cs-ill"${rail(lang, "illustrative")}>
       <div class="container">
         ${sectionHead(h.illustrative.eyebrow, "cs-ill", h.illustrative.title, h.illustrative.note, "")}
         <ul class="cases cases--linked">
@@ -2255,7 +2255,7 @@ function servicesHubPage(lang) {
       </div>
     </section>
 
-    <section class="section section--light" id="faq" aria-labelledby="sh-faq">
+    <section class="section section--light" id="faq" aria-labelledby="sh-faq"${rail(lang, "faq")}>
       <div class="container">
         ${sectionHead(d.faq.eyebrow, "sh-faq", d.faq.title, "", "")}
         <div class="faq__rows">
@@ -2264,7 +2264,7 @@ function servicesHubPage(lang) {
       </div>
     </section>
 
-    <section class="section svc-cta" id="contact" aria-labelledby="sh-cta">
+    <section class="section svc-cta" id="contact" aria-labelledby="sh-cta"${rail(lang, "next")}>
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
           <a class="btn btn--dark" href="${contactUrl(lang)}">${esc(t.sendCaseBtn)} <span aria-hidden="true">${fwd(lang)}</span></a>
@@ -2356,7 +2356,7 @@ function servicePage(lang, s) {
     ${serviceDepth(lang, s.slug)}
     ${serviceExpansion(lang, s.slug)}
 
-    <section class="section section--light" id="faq" aria-labelledby="svcfaq-title">
+    <section class="section section--light" id="faq" aria-labelledby="svcfaq-title"${rail(lang, "faq")}>
       <div class="container">
         ${sectionHead(t.faqSection, "svcfaq-title", c.faqHook, "", "")}
         <div class="faq__rows">
@@ -2366,7 +2366,7 @@ function servicePage(lang, s) {
       </div>
     </section>
 
-    <section class="section svc-cta" id="contact" aria-labelledby="svccta-title">
+    <section class="section svc-cta" id="contact" aria-labelledby="svccta-title"${rail(lang, "next")}>
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
           <p class="svc-cta__label">${esc(t.dangerLabel === "Do not do this" ? "Next step" : "الخطوة التالية")}</p>
@@ -2658,7 +2658,7 @@ function rwPortalPage(lang) {
       </div>
     </section>
 
-    <section class="section svc-cta" id="contact" aria-labelledby="rw-final">
+    <section class="section svc-cta" id="contact" aria-labelledby="rw-final"${rail(lang, "next")}>
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
           <a class="btn btn--dark" href="${rwAssessHref(lang)}">${esc(d.final.btn)} <span aria-hidden="true">${fwd(lang)}</span></a>
@@ -2722,7 +2722,7 @@ function rwFirstStepsPage(lang) {
       </div>
     </section>
 
-    <section class="section svc-cta" id="contact" aria-labelledby="rw-final">
+    <section class="section svc-cta" id="contact" aria-labelledby="rw-final"${rail(lang, "next")}>
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
           <a class="btn btn--dark" href="tel:${config.phoneHref}">${esc(d.final.primary)}</a>
@@ -4044,6 +4044,9 @@ respond(true, msg('تم استلام طلبك. سنعود إليك بأسرع و
 /* ---------- small helpers ---------- */
 function pad(n) { return String(n).padStart(2, "0"); }
 function shortName(lang, s) { return ui[lang].serviceNames[s.slug]; }
+/* اسم القسم القصير لمؤشّر جانب الصفحة (main.js) — انظر ui.rail في site.js. */
+const rail = (lang, key) => ` data-rail="${esc(ui[lang].rail[key])}"`;
+
 function sectionHead(eyebrow, titleId, title, noteStrong, note) {
   const noteBlock = noteStrong
     ? `<div class="section-head__note"><p class="note-strong">${esc(noteStrong)}</p>${note ? `<p class="note">${esc(note)}</p>` : ""}</div>`
@@ -4158,7 +4161,7 @@ function trustWall(lang, head) {
   }).join("");
 
   return `
-    <section class="section section--light trust-wall" aria-labelledby="trust-title">
+    <section class="section section--light trust-wall" aria-labelledby="trust-title"${rail(lang, "clients")}>
       <div class="container">
         ${sectionHead(tw.eyebrow, "trust-title", tw.title, tw.note, "")}
       </div>
@@ -4377,7 +4380,7 @@ function aboutPage(lang) {
           </div>`);
 
   html += `
-      <section class="section section--accent" aria-labelledby="ab-cta">
+      <section class="section section--accent" aria-labelledby="ab-cta"${rail(lang, "next")}>
         <div class="container">
           ${sectionHead(a.cta.eyebrow, "ab-cta", a.cta.title, "", "")}
           <div class="prose-block"><p class="prose-block__p">${esc(a.cta.body)}</p></div>
@@ -4558,7 +4561,7 @@ ${f.groups.map((g, i) => `
       </section>`).join("")}
       </div>
 
-      <section class="section section--accent" aria-labelledby="faq-cta-t">
+      <section class="section section--accent" aria-labelledby="faq-cta-t"${rail(lang, "next")}>
         <div class="container">
           ${sectionHead(f.cta.eyebrow, "faq-cta-t", f.cta.title, "", "")}
           <div class="prose-block"><p class="prose-block__p">${esc(f.cta.body)}</p></div>
@@ -4739,7 +4742,7 @@ function cityPage(lang, c) {
       </div>
     </section>
 
-    <section class="section section--light" aria-labelledby="cityfaq-title">
+    <section class="section section--light" aria-labelledby="cityfaq-title"${rail(lang, "faq")}>
       <div class="container">
         ${sectionHead(t.faqSection, "cityfaq-title", d.ctaHook, "", "")}
         <div class="faq__rows">
@@ -4748,7 +4751,7 @@ function cityPage(lang, c) {
       </div>
     </section>
 
-    <section class="section svc-cta" id="contact" aria-labelledby="citycta-title">
+    <section class="section svc-cta" id="contact" aria-labelledby="citycta-title"${rail(lang, "next")}>
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
           <p class="svc-cta__label">${esc(lang === "ar" ? "الخطوة التالية" : "Next step")}</p>

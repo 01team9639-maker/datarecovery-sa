@@ -360,6 +360,135 @@
     }, { passive: true });
   }
 
+  /* ---- مؤشّر الأقسام على جنب الصفحة ----
+     عصا عمودية ثابتة: خانة لكل قسم، تمتلئ مع التمرير فتُري القارئ أين هو. أثناء
+     التمرير يظهر اسم القسم الحالي بجانبها، والمرور عليها بالمؤشّر (أو الوصول
+     إليها بلوحة المفاتيح) يفتح أسماء الأقسام كلها، والنقر ينقل إلى القسم.
+
+     تُبنى هنا لا في المولّد: الملف نفسه تشحنه المدونة، فيأخذ المقال مؤشّره من
+     عناوينه بلا قالب ثانٍ. الاسم من data-rail، وإلا فعنوان القسم. على شاشات
+     اللمس مؤشّر فقط (inert): لا مرور هناك، وهدف بعرض 8 بكسل على الحافة يُخطف
+     منه السحب. لا نلمس عنوان الصفحة (history): GA4 يعدّ تغيّره مشاهدة صفحة. */
+  (function () {
+    var main = document.querySelector("main");
+    if (!main) return;
+    var T = isAr ? { nav: "أقسام الصفحة", top: "أعلى الصفحة" } : { nav: "On this page", top: "Top of page" };
+    var text = function (el) { return el ? el.textContent.replace(/\s+/g, " ").trim().replace(/\.$/, "") : ""; };
+    var shown = function (el) { return el.getClientRects().length > 0; };
+    var all = function (sel, root) { return Array.prototype.slice.call((root || main).querySelectorAll(sel)); };
+
+    var nameOf = function (sec) {
+      if (sec.getAttribute("data-rail")) return sec.getAttribute("data-rail");
+      var title = text(document.getElementById(sec.getAttribute("aria-labelledby")) || sec.querySelector("h2"));
+      if (title && title.length <= 44) return title;
+      return text(sec.querySelector(".eyebrow")) || title || sec.getAttribute("aria-label") || "";
+    };
+    // القسم الأول هو المقدّمة: اسمه «أعلى الصفحة» وعنوانه عنوان الصفحة نفسها.
+    var items = all("section").filter(function (s) { return !s.parentNode.closest("section"); }).slice(1)
+      .map(function (s) { return { el: s, name: nameOf(s), gap: 0 }; });
+    // صفحة بلا أقسام كافية (مقال، سياسة الخصوصية): عناوينها هي الأقسام.
+    if (items.length < 2) {
+      items = all("h2").filter(function (h) { return !h.closest(".footer") && !h.querySelector("a") && shown(h); })
+        .map(function (h) { return { el: h, name: text(h), gap: 32 }; });
+    }
+    items = items.filter(function (it, i) { return it.name && !(i && it.name === items[i - 1].name); });
+    if (items.length < 2) return;
+    items.unshift({ el: main, name: T.top, top: true });
+
+    var rail = document.createElement("nav");
+    rail.className = "page-rail";
+    rail.setAttribute("aria-label", T.nav);
+    rail.style.setProperty("--n", items.length);
+    var list = document.createElement("ul");
+    list.className = "page-rail__list";
+    items.forEach(function (it, i) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      var tick = document.createElement("span");
+      var name = document.createElement("span");
+      if (!it.el.id) it.el.id = "section-" + i;
+      a.className = "page-rail__link";
+      a.href = "#" + it.el.id;
+      a.setAttribute("aria-label", it.name);
+      tick.className = "page-rail__tick";
+      name.className = "page-rail__name";
+      name.setAttribute("aria-hidden", "true");
+      name.textContent = it.name;
+      a.appendChild(tick);
+      a.appendChild(name);
+      li.appendChild(a);
+      list.appendChild(li);
+      it.li = li;
+      it.link = a;
+      it.label = name;
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        window.scrollTo(0, it.top ? 0 : Math.round(it.el.getBoundingClientRect().top + window.scrollY - it.gap));
+        // من لوحة المفاتيح (detail 0): القراءة تكمل من القسم لا من المؤشّر.
+        if (e.detail === 0 && !it.top) {
+          it.el.setAttribute("tabindex", "-1");
+          it.el.focus({ preventScroll: true });
+        }
+      });
+    });
+    rail.appendChild(list);
+    document.body.appendChild(rail);
+
+    var pointer = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 901px)");
+    // اللوحة بعرض أطول اسم فيها، وسقفها 360 بكسل من CSS (وما زاد عنه يُختصر).
+    var setMode = function () {
+      list.toggleAttribute("inert", !pointer.matches);
+      if (!pointer.matches) return;
+      rail.style.removeProperty("--panel");
+      var widest = Math.max.apply(null, items.map(function (it) { return it.label.offsetWidth; }));
+      rail.style.setProperty("--panel", widest + 20 + "px");
+    };
+    requestAnimationFrame(setMode);
+    if (pointer.addEventListener) pointer.addEventListener("change", setMode);
+
+    var current = null, queued = false, quiet = null;
+    var update = function () {
+      queued = false;
+      var vh = window.innerHeight;
+      var y = window.scrollY;
+      var left = document.documentElement.scrollHeight - vh - y;
+      /* خطّ القراءة: خُمس الشاشة، يبدأ من صفر في أول الصفحة وينزل إلى أسفل
+         الشاشة في آخرها، فتبدأ العصا فارغة وتنتهي ممتلئة مهما قصر آخر قسم. */
+      var line = Math.max(Math.min(y, vh * 0.2), vh - left);
+      var live = items.filter(function (it) {
+        var on = it.top || shown(it.el);          // بحث الأسئلة يخفي أقسامًا
+        if (it.li.hidden === on) it.li.hidden = !on;
+        return on;
+      });
+      var tops = live.map(function (it) { return it.top ? -y : it.el.getBoundingClientRect().top - it.gap - 2; });
+      tops.push(main.getBoundingClientRect().bottom);
+      var at = 0;
+      for (var i = 1; i < live.length; i++) if (tops[i] <= line) at = i;
+      live.forEach(function (it, i) {
+        var p = i < at ? 1 : i > at ? 0 : Math.max(0, Math.min(1, (line - tops[i]) / Math.max(1, tops[i + 1] - tops[i])));
+        it.link.style.setProperty("--p", p.toFixed(3));
+      });
+      if (current !== live[at]) {
+        if (current) current.link.removeAttribute("aria-current");
+        current = live[at];
+        current.link.setAttribute("aria-current", "true");
+      }
+    };
+    var queue = function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", function () {
+      queue();
+      rail.classList.add("is-moving");
+      clearTimeout(quiet);
+      quiet = setTimeout(function () { rail.classList.remove("is-moving"); }, 1100);
+    }, { passive: true });
+    window.addEventListener("resize", queue);
+    queue();
+  })();
+
   /* ---- Contact form → POSTs to send.php (PHP mail on the host) ---------- */
   var form = document.getElementById("caseForm");
   if (form) {

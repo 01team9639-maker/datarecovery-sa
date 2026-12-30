@@ -379,6 +379,55 @@ body.past-hero .menu-fab { opacity: 1; visibility: visible; }
 .menu-fab[aria-expanded="true"] .menu-fab__lines span:nth-child(2) { opacity: 0; }
 .menu-fab[aria-expanded="true"] .menu-fab__lines span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
+/* ---- مؤشّر الأقسام على جنب الصفحة (يبنيه main.js) ----
+   على جهة زرّ القائمة وواتساب وبينهما، وتحت طبقتهما. الأسماء مواضعها ثابتة
+   وتُكشف بـvisibility وحدها، فلا يحرّك المرور عليها شيئًا (CLS). */
+.page-rail {
+  --row: clamp(24px, calc(54vh / var(--n, 8)), 34px); --panel: 360px;
+  /* 3 + 24 = 27: تنتهي قبل زرّ واتساب (28) فلا يتقاطعان مهما ارتفع أحدهما. */
+  position: fixed; z-index: 45; top: 50%; inset-inline-end: 3px; translate: 0 -50%;
+}
+/* شريط الموافقة يرفع زرّ واتساب 11.5rem؛ ترتفع العصا نصفها فتبقى لوحتها فوقه. */
+body:has(.consent) .page-rail { translate: 0 calc(-50% - 5.75rem); }
+.page-rail__list {
+  list-style: none; margin: 0; padding: 8px 0; width: 24px; border-radius: 12px;
+  background: var(--bg-dark-2); box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 8px 24px rgba(0, 0, 0, .2);
+}
+.page-rail__link { position: relative; display: flex; justify-content: center; height: var(--row); padding-block: 1.5px; }
+.page-rail__tick { position: relative; width: 4px; border-radius: 2px; background: rgba(255, 255, 255, .26); overflow: hidden; transition: transform .2s var(--ease); }
+.page-rail__tick::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleY(var(--p, 0)); transform-origin: 50% 0; }
+.page-rail__link[aria-current] .page-rail__tick { transform: scaleX(1.75); }
+.page-rail::before {
+  content: ""; position: absolute; z-index: -1; inset-block: 0; inset-inline-end: calc(100% + 6px); width: var(--panel);
+  border-radius: 12px; background: var(--bg-dark-2); box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 16px 44px rgba(0, 0, 0, .3);
+}
+/* الصفّ كلّه هدف، لا النصّ وحده؛ ويغطّي الفراغ بين العصا واللوحة فلا تُغلق بينهما. */
+.page-rail__link::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 100%; width: calc(var(--panel) + 6px); }
+.page-rail__name {
+  position: absolute; z-index: 1; top: 50%; inset-inline-end: calc(100% + 12px); translate: 0 -50%;
+  max-width: calc(var(--panel) - 12px); padding: 3px 10px; border-radius: 7px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: #d5e3e3; pointer-events: none;
+}
+.page-rail::before, .page-rail__link::after, .page-rail__name { opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility .2s var(--ease); }
+.page-rail:is(:hover, :has(:focus-visible))::before,
+.page-rail:is(:hover, :has(:focus-visible)) .page-rail__link::after,
+.page-rail:is(:hover, :has(:focus-visible)) .page-rail__name,
+.page-rail.is-moving [aria-current] .page-rail__name { opacity: 1; visibility: visible; }
+.page-rail.is-moving:not(:hover) [aria-current] .page-rail__name { background: var(--bg-dark-2); box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 8px 24px rgba(0, 0, 0, .2); }
+.page-rail__link[aria-current] .page-rail__name { color: var(--accent); font-weight: 650; }
+.page-rail__link:hover .page-rail__name, .page-rail__link:focus-visible .page-rail__name { background: rgba(255, 255, 255, .12); color: var(--white); }
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .page-rail { --row: clamp(8px, calc(34vh / var(--n, 8)), 20px); inset-inline-end: 4px; pointer-events: none; }
+  body:has(.consent) .page-rail { translate: 0 -50%; }
+  .page-rail__list { width: 9px; padding: 4px 0; border-radius: 5px; }
+  .page-rail__tick { width: 3px; }
+  .page-rail__link[aria-current] .page-rail__tick { transform: none; }
+  .page-rail::before, .page-rail__link::after, .page-rail__name { display: none; }
+}
+@media (max-height: 440px) { .page-rail { display: none; } }
+@media print { .page-rail { display: none; } }
+
 /* ---- Floating WhatsApp button ----
    Pinned to the bottom of the viewport on every page. z-index sits above the
    page but below the drawer scrim (65), so the scrim covers it when the menu
