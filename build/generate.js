@@ -1726,13 +1726,14 @@ ${caseFinalCta(lang)}
    ========================================================================== */
 
 /* نصّ الحالة يحمل روابط داخلية بصيغة [نصّ](مرجع): rw:<slug> لصفحة في قسم
-   الفدية و hub للمحور. يُهرَّب النصّ أولًا ثم تُبنى الروابط، فلا يمرّ وسم من
+   الفدية و blog:<slug> لمقال بلغة الصفحة و hub للمحور. يُهرَّب النصّ أولًا ثم تُبنى الروابط، فلا يمرّ وسم من
    ملف المحتوى كما هو. مرجع مجهول يُفشل البناء بدل أن يُنشر رابطًا مكسورًا. */
 function caseRich(lang, s) {
   return esc(s).replace(/\[([^\]]+)\]\(([^)\s]*)\)/g, (_, text, ref) => {
     let href;
     if (ref === "hub") href = csUrl(lang);
     else if (ref.startsWith("rw:")) href = rwOn() ? rwUrl(lang, ref.slice(3)) : svcUrl(lang, "ransomware");
+    else if (ref.startsWith("blog:")) href = `${blogUrl(lang)}${ref.slice(5)}/`;
     else throw new Error(`case-studies: unknown link ref "${ref}"`);
     return `<a href="${href}">${text}</a>`;
   });
@@ -1806,7 +1807,7 @@ const csCrumbs = (lang, extra) => ({
 function caseFeature(lang, c) {
   const h = csHub[lang];
   const d = c[lang];
-  const img = c.images.decryptor;
+  const img = c.images.hero;
   const base = `assets/img/cases/${img.file}`;
   const set = (ext) => [480, img.w].map((w) => `${asset(`${base}-${w}.${ext}`)} ${w}w`).join(", ");
   return `<li class="cs-feature">
@@ -1851,8 +1852,8 @@ function homeCases(lang) {
 const CASE_FOR_PAGE = {
   "first-steps": "rox-ransomware-43000-files",
   "encrypted-files": "rox-ransomware-43000-files",
-  databases: "rox-ransomware-43000-files",
-  backups: "rox-ransomware-43000-files",
+  databases: "lockbit-ransomware-smacc-database",
+  backups: "lockbit-ransomware-smacc-database",
 };
 function caseCallout(lang, key) {
   const slug = CASE_FOR_PAGE[key];
@@ -1951,7 +1952,7 @@ function documentedCasePage(lang, c) {
   const d = c[lang];
   const rw = rwOn();
   const url = absCs(lang, c.slug);
-  const hero = c.images.decryptor;
+  const hero = c.images.hero;
   const page = {
     "@type": "WebPage",
     "@id": url,
@@ -1967,13 +1968,23 @@ function documentedCasePage(lang, c) {
       "@type": "ImageObject",
       contentUrl: `${IMG}/assets/img/cases/${hero.file}-${hero.w}.webp`,
       width: hero.w, height: hero.h,
-      caption: d.figures.decryptor.caption.replace(/\u200E/g, ""),
+      caption: d.figures.hero.caption.replace(/\u200E/g, ""),
     },
     publisher: { "@id": `${BASE}/#business` },
   };
   const list = (items, mod = "") => `<ul class="checklist${mod}">
           ${items.map((x) => `<li class="checklist__item">${esc(x)}</li>`).join("\n          ")}
         </ul>`;
+  const facts = (items) => `<ul class="cs-facts">
+          ${items.map((x) => `<li class="cs-facts__item"><span class="cs-facts__v" dir="ltr">${esc(x.v.replace(/\u200E/g, ""))}</span><span class="cs-facts__l">${esc(x.l)}</span></li>`).join("\n          ")}
+        </ul>`;
+  /* النتيجة عدّاد بلحظات متتابعة (counter) أو أرقام مستقلّة (facts): الأسهم بين
+     خانات العدّاد تعني «ثم»، فلا تصلح لأرقام لا يتبع بعضها بعضًا. */
+  const results = d.outcome.facts ? facts(d.outcome.facts) : `<ol class="cs-counter" aria-label="${esc(d.outcome.counterLabel)}">
+          ${d.outcome.counter.map((x, i, all) => `<li class="cs-counter__step${i === all.length - 1 ? " cs-counter__step--done" : ""}"><span class="cs-counter__v" dir="ltr">${esc(x.v)}</span><span class="cs-counter__l">${esc(x.l)}</span></li>`).join("\n          ")}
+        </ol>`;
+  const told = `${d.outcome.paras.map((x) => `<p class="cs-para">${caseRich(lang, x)}</p>`).join("\n        ")}
+        <p class="pullquote cs-highlight">${esc(d.outcome.highlight)}</p>`;
   const notes = (items) => `<ul class="devices">
           ${items.map((x) => `<li class="device"><h3 class="device__t">${esc(x.t)}</h3><p class="device__b">${caseRich(lang, x.b)}</p></li>`).join("\n          ")}
         </ul>`;
@@ -2004,7 +2015,7 @@ function documentedCasePage(lang, c) {
           </div>
         </div>
         <div class="hero__visual cs-case-hero__visual">
-          ${caseFigure(lang, c, "decryptor", { eager: true })}
+          ${caseFigure(lang, c, "hero", { eager: true })}
         </div>
       </div>
     </section>
@@ -2012,10 +2023,8 @@ ${caseStats(lang)}
     <section class="section section--light" aria-labelledby="cs-challenge">
       <div class="container">
         <h2 class="section-title" id="cs-challenge">${esc(d.challenge.title)}</h2>
-        <ul class="cs-facts">
-          ${d.challenge.facts.map((x) => `<li class="cs-facts__item"><span class="cs-facts__v" dir="ltr">${esc(x.v.replace(/\u200E/g, ""))}</span><span class="cs-facts__l">${esc(x.l)}</span></li>`).join("\n          ")}
-        </ul>
-        <div class="cs-split">
+        ${facts(d.challenge.facts)}
+        <div${c.images.challenge ? ' class="cs-split"' : ""}>
           <div class="cs-split__text cs-prose">
             <p>${caseRich(lang, d.challenge.intro)}</p>
             ${list(d.challenge.items)}
@@ -2023,8 +2032,8 @@ ${caseStats(lang)}
               <p class="warn-box__label">${esc(d.challenge.obstacleLabel)}</p>
               <p class="warn-box__body">${esc(d.challenge.obstacle)}</p>
             </aside>
-          </div>
-          ${caseFigure(lang, c, "recycle")}
+          </div>${c.images.challenge ? `
+          ${caseFigure(lang, c, "challenge")}` : ""}
         </div>
       </div>
     </section>
@@ -2042,8 +2051,8 @@ ${caseStats(lang)}
       <div class="container cs-prose">
         <h2 class="section-title" id="cs-attack">${esc(d.attack.title)}</h2>
         <p class="cs-lead">${esc(d.attack.intro)}</p>
-        ${notes(d.attack.vectors)}
-        <p class="cs-after">${esc(d.attack.body)}</p>
+${d.attack.vectors ? `        ${notes(d.attack.vectors)}
+` : ""}        <p class="cs-after">${esc(d.attack.body)}</p>
       </div>
     </section>
 
@@ -2053,8 +2062,8 @@ ${caseStats(lang)}
         <div class="cs-split cs-split--path">
           <ol class="how cs-how">
             ${d.path.steps.map((x, i) => `<li class="how__step"><span class="how__n" dir="ltr">${pad(i + 1)}</span><div><h3 class="how__t">${esc(x.t)}</h3><p class="how__b">${esc(x.b)}</p></div></li>`).join("\n            ")}
-          </ol>
-          ${caseFigure(lang, c, "count")}
+          </ol>${c.images.path ? `
+          ${caseFigure(lang, c, "path")}` : ""}
         </div>
       </div>
     </section>
@@ -2062,11 +2071,13 @@ ${caseStats(lang)}
     <section class="section section--light" aria-labelledby="cs-outcome">
       <div class="container cs-prose">
         <h2 class="section-title" id="cs-outcome">${esc(d.outcome.title)}</h2>
-        <ol class="cs-counter" aria-label="${esc(d.outcome.counterLabel)}">
-          ${d.outcome.counter.map((x, i, all) => `<li class="cs-counter__step${i === all.length - 1 ? " cs-counter__step--done" : ""}"><span class="cs-counter__v" dir="ltr">${esc(x.v)}</span><span class="cs-counter__l">${esc(x.l)}</span></li>`).join("\n          ")}
-        </ol>
-        ${d.outcome.paras.map((x) => `<p class="cs-para">${caseRich(lang, x)}</p>`).join("\n        ")}
-        <p class="pullquote cs-highlight">${esc(d.outcome.highlight)}</p>
+        ${results}
+        ${c.images.outcome ? `<div class="cs-split cs-split--path">
+          <div>
+        ${told}
+          </div>
+          ${caseFigure(lang, c, "outcome")}
+        </div>` : told}
       </div>
     </section>
 
@@ -2074,7 +2085,8 @@ ${caseStats(lang)}
       <div class="container cs-prose">
         <h2 class="section-title" id="cs-prevent">${esc(d.prevent.title)}</h2>
         <p class="cs-lead">${esc(d.prevent.intro)}</p>
-        ${notes(d.prevent.items)}
+        ${notes(d.prevent.items)}${d.prevent.readMore ? `
+        <p class="cs-after">${caseRich(lang, d.prevent.readMore)}</p>` : ""}
         <p class="cs-back"><a href="${csUrl(lang)}">${esc(h.portalLink)} <span aria-hidden="true">${fwd(lang)}</span></a></p>
       </div>
     </section>

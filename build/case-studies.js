@@ -14,7 +14,12 @@
    Extension: .rox · AES). وما لا يقطع به المستند يبقى غير مقطوع به هنا:
    مدخل الفيروس «برنامج مقرصن أو RDP» احتمالان، لا تشخيص.
 
-   روابط داخل النصّ: [نصّ](rw:<slug>) لصفحة في قسم الفدية، و[نصّ](hub) للمحور.
+   اللقطات بمواضعها في الصفحة: hero (إلزامية، وهي صورة البطاقة أيضًا)،
+   وchallenge وpath وoutcome اختيارية. w/h أبعاد المشتقّ الأعرض (848) — تُكتب في
+   <img> فلا تزيح الصورة شيئًا حين تصل (CLS = 0).
+
+   روابط داخل النصّ: [نصّ](rw:<slug>) لصفحة في قسم الفدية، و[نصّ](blog:<slug>)
+   لمقال في المدونة بلغة الصفحة، و[نصّ](hub) للمحور.
    يحلّها caseRich() في generate.js لكل لغة، واختبار «every internal link
    resolves» يُفشل البناء إن انكسر أحدها.
 
@@ -98,16 +103,225 @@ const hub = {
   },
 };
 
+/* الأحدث أولًا: الحالة الأولى هي التي تعرضها الرئيسية وقائمة قسم الفدية. */
 const cases = [
+  {
+    /* مصدرها تبويب «‎.lockbit» في مستند العميل (30 ديسمبر 2026). النصّ كما ورد فيه بلغتيه
+       بقرار صاحب الموقع، ومنه أن «فنّي صيانة» في النصّ الإنكليزي وحده.
+       مصدر أداة فك التشفير خانة فارغة في المستند («أضف مصدر الأداة…»)، فلا
+       تقول الصفحة إن الأداة من تطوير الفريق ولا من غيره.
+       أرقام قواعد البيانات في لقطة SQL Server محجوبة: معرّفات تخصّ العميل. */
+    slug: "lockbit-ransomware-smacc-database",
+    service: "ransomware",
+    images: {
+      hero: { file: "lockbit-encrypted-backups", w: 848, h: 530 },
+      path: { file: "lockbit-sql-data-folder", w: 848, h: 892 },
+      outcome: { file: "lockbit-restored-backups", w: 848, h: 530 },
+    },
+    ar: {
+      tag: "هجمات الفدية",
+      chips: ["\u200E.lockbit", "SMACC", "SQL Server"],
+      cardTitle: "فك تشفير فيروس الفدية \u200E.lockbit واستعادة قواعد بيانات برنامج SMACC المحاسبي",
+      cardBody: "نسخ احتياطية يومية منذ أبريل 2022 تشفّرت لأنها كانت على الجهاز نفسه. فككنا تشفيرها، وفُتحت قواعد البيانات في SMACC بعد يومي عمل.",
+      cardFacts: [
+        { v: "400,000", l: "ملف مستعاد تقريبًا" },
+        { v: "0", l: "فدية مدفوعة" },
+      ],
+      title: "فك تشفير فيروس الفدية \u200E.lockbit واستعادة قواعد بيانات برنامج SMACC المحاسبي",
+      metaTitle: "فك تشفير \u200E.lockbit واستعادة قواعد بيانات SMACC | دراسة حالة",
+      metaDesc: "دراسة حالة موثّقة: فدية \u200E.lockbit شفّرت النسخ الاحتياطية لبرنامج SMACC المحاسبي منذ 2022. استعدنا نحو 400,000 ملف في يومي عمل، دون دفع الفدية.",
+      hook: "دراسة حالة موثّقة · هجمات الفدية",
+      lead: "في 24 ديسمبر 2026 شفّر فيروس الفدية \u200E.lockbit جهاز عميل، ومعه النسخ الاحتياطية اليومية لبرنامج SMACC المحاسبي، لأنها كانت محفوظة على الجهاز نفسه. خلال يومي عمل استعدنا نحو 400,000 ملف، وفُتحت قواعد البيانات في البرنامج، دون دفع الفدية.",
+      figures: {
+        hero: {
+          alt: "نتائج بحث تعرض نسخًا احتياطية تنتهي أسماؤها بـ .bak.lockbit في مجلد SMACC6 BACKUP على القرص D",
+          caption: "النسخ الاحتياطية بعد الهجوم: ألحق الفيروس \u200E.lockbit بكل ملف \u200E.bak في مجلد SMACC6 BACKUP على القرص D.",
+        },
+        path: {
+          alt: "مجلد بيانات SQL Server وفيه ملفات MDF وLDF لبرنامج SMACC، وأرقام قواعد البيانات محجوبة",
+          caption: "مجلد بيانات SQL Server أثناء المراجعة: ملفات MDF وLDF الخاصة ببرنامج SMACC. حجبنا أرقام قواعد البيانات عمدًا.",
+        },
+        outcome: {
+          alt: "مجلد النسخ الاحتياطية بعد فك التشفير: ملفات بامتداد .bak معدّلة في 29 ديسمبر 2026",
+          caption: "المجلد نفسه في 29 ديسمبر 2026: عادت النسخ إلى الامتداد \u200E.bak واحدة تلو الأخرى.",
+        },
+      },
+      evidenceLabel: "لقطة من العمل",
+      challenge: {
+        title: "ما تأثّر والعقبات",
+        facts: [
+          { v: "\u200E.lockbit", l: "الامتداد المضاف إلى الملفات" },
+          { v: "24/12", l: "تاريخ التشفير، عام 2026" },
+          { v: "2022", l: "أقدم النسخ المتأثّرة: من أبريل" },
+          { v: "D:", l: "قرص النسخ الاحتياطية، في الجهاز نفسه" },
+        ],
+        intro: "تعرّض جهاز العميل لهجوم فيروس فدية شفّر ملفاته وألحق بها الامتداد \u200E.lockbit، وترك رسالة فدية باسم LOCKBIT-README على سطح المكتب وفي القرص D. وعند الفحص وجدنا أن الضرر طال:",
+        items: [
+          "النسخ الاحتياطية اليومية (BAK) لقواعد بيانات برنامج SMACC المحاسبي، وحجم كثير منها بين 200 و310 ميجابايت.",
+          "النسخ الاحتياطية لقاعدة بيانات تشغيل البرنامج (SmaccLauncherDB).",
+          "نسخًا تمتد من أبريل 2022 حتى 23 ديسمبر 2026، أي بيانات محاسبية تراكمت على مدى سنوات.",
+        ],
+        obstacleLabel: "أصعب عقبة",
+        obstacle: "كانت النسخ الاحتياطية محفوظة في مجلد SMACC6 BACKUP على القرص D في الجهاز نفسه، فوصل إليها التشفير، ولم يعد بالإمكان الرجوع إليها قبل فك تشفيرها.",
+      },
+      tried: {
+        title: "ماذا جرّب العميل قبل الوصول إلينا",
+        items: [
+          "برامج استعادة مجانية.",
+          "إعادة تثبيت النظام.",
+          "التواصل مع المهاجمين.",
+        ],
+        note: "إن كنت في الموقف نفسه الآن، فاقرأ [ما تفعله في الساعات الأولى](rw:first-steps) قبل أي محاولة: كل تجربة على الملفات المشفّرة قد تُضيّق ما يمكن استعادته.",
+      },
+      attack: {
+        title: "كيف وصل فيروس الفدية",
+        intro: "عبر اتصال سطح مكتب بعيد (RDP) غير محمي.",
+        body: "وقع التشفير في 24 ديسمبر 2026. ألحق الفيروس بكل ملف الامتداد \u200E.lockbit، فتحوّل اسم النسخة الاحتياطية من \u200E.bak إلى \u200E.bak.lockbit، ولم يعد SQL Server قادرًا على قراءتها.",
+      },
+      path: {
+        title: "مسار العمل",
+        steps: [
+          { t: "الفحص والحصر", b: "بحثنا عن كل ملف يحمل الامتداد \u200E.lockbit على الجهاز، وحدّدنا أماكن النسخ الاحتياطية المشفّرة." },
+          { t: "تحديد نوع الفيروس", b: "اعتمدنا على امتداد الملفات ورسالة الفدية LOCKBIT-README." },
+          { t: "فك تشفير ملفات LockBit", b: "شغّلنا أداة فك التشفير الخاصة بهذه الحالة على النسخ الاحتياطية." },
+          { t: "الاستعادة ملفًا بعد ملف", b: "سجّلت الأداة اسم كل نسخة مستعادة وحجمها، وكان عدد الملفات المشفّرة ينقص مع كل نسخة." },
+          { t: "المراجعة", b: "فتحنا مجلد النسخ الاحتياطية وتأكّدنا من عودة الملفات إلى الامتداد \u200E.bak، وراجعنا مجلد بيانات SQL Server الذي يضم ملفات MDF وLDF الخاصة بالبرنامج." },
+        ],
+      },
+      outcome: {
+        title: "النتيجة: ما استُعيد",
+        facts: [
+          { v: "400,000", l: "ملف مستعاد تقريبًا" },
+          { v: "2", l: "يوما عمل، المدة الكلية" },
+          { v: "23/12", l: "نسخة مستعادة من اليوم السابق للتشفير" },
+          { v: "0", l: "فدية مدفوعة" },
+        ],
+        paras: [
+          "استعادت الأداة النسخ الاحتياطية لقواعد بيانات SMACC واحدة تلو الأخرى، بمعدل نسخة حجمها نحو 200 ميجابايت كل بضع ثوانٍ. ومن الملفات المستعادة نسخة بتاريخ 23 ديسمبر 2026، أي اليوم السابق للتشفير.",
+          "عند تصوير العمل في 29 ديسمبر كانت الأداة لا تزال تعمل على الملفات المتبقية، ومنها نسخ SmaccLauncherDB. وحين اكتمل العمل بلغ عدد الملفات المستعادة نحو 400,000 ملف، وفُتحت قواعد البيانات في SMACC.",
+          "لمن توقّف نظامه المحاسبي بعد هجوم: [استعادة قواعد البيانات بعد هجمات الفدية](rw:databases).",
+        ],
+        highlight: "لم يحتج العميل إلى دفع الفدية.",
+      },
+      prevent: {
+        title: "ما كان سيغيّر النتيجة",
+        intro: "كان العميل يحتفظ بنسخ يومية منتظمة، لكنها كانت في متناول الفيروس. هذه الخطوات تحمي النسخ، وتحفظ فرصة الاستعادة إن وقع الهجوم:",
+        items: [
+          { t: "نسخة احتياطية منفصلة عن الجهاز", b: "نسخة واحدة على قرص غير متصل، أو على سحابة تحفظ الإصدارات السابقة، كانت ستتيح استعادة قواعد البيانات دون فك تشفير. انظر [تقييم النسخ الاحتياطية بعد الفدية](rw:backups)." },
+          { t: "عزل مجلد النسخ الاحتياطي", b: "حصر صلاحية الكتابة على المجلد في حساب خدمة النسخ الاحتياطي يصعّب على الفيروس الوصول إليه." },
+          { t: "عدم حذف الملفات المشفّرة أو تهيئة القرص", b: "لو حُذفت الملفات لما بقي شيء لفك تشفيره." },
+          { t: "التواصل المبكر مع متخصّص", b: "كل محاولة عشوائية لإصلاح الملفات قد تتلفها نهائيًّا." },
+        ],
+        readMore: "اقرأ أيضًا: [ما هو فيروس الفدية وما هي أنواعه؟](blog:ransomware-in-riyadh)",
+      },
+    },
+    en: {
+      tag: "Ransomware attacks",
+      chips: [".lockbit", "SMACC", "SQL Server"],
+      cardTitle: "Decrypting .lockbit ransomware and recovering SMACC accounting databases",
+      cardBody: "Daily backups going back to April 2022 were encrypted because they sat on the same machine. We decrypted them, and the databases opened in SMACC after 2 working days.",
+      cardFacts: [
+        { v: "400,000", l: "files restored (approx.)" },
+        { v: "0", l: "ransom paid" },
+      ],
+      title: ".lockbit Ransomware Decryption and SMACC Accounting Database Recovery",
+      metaTitle: "Case Study: .lockbit Decryption and SMACC Database Recovery",
+      metaDesc: "A documented case: .lockbit ransomware encrypted years of SMACC accounting backups. About 400,000 files restored in 2 working days, with no ransom paid.",
+      hook: "Documented case study · Ransomware",
+      lead: "On 24 December 2026, .lockbit ransomware encrypted a client's computer along with the daily backups of its SMACC accounting software, which were kept on the same machine. Within 2 working days we restored about 400,000 files and the databases opened in SMACC, without paying the ransom.",
+      figures: {
+        hero: {
+          alt: "Search results listing backup files ending in .bak.lockbit in the SMACC6 BACKUP folder on drive D:",
+          caption: "The backups after the attack: .lockbit added to every .bak file in the SMACC6 BACKUP folder on drive D:.",
+        },
+        path: {
+          alt: "SQL Server data folder with SMACC's MDF and LDF files, the database numbers redacted",
+          caption: "The SQL Server data folder during the review, with SMACC's MDF and LDF files. Database numbers redacted on purpose.",
+        },
+        outcome: {
+          alt: "The backup folder after decryption: files ending in .bak, modified on 29 December 2026",
+          caption: "The same folder on 29 December 2026: the backups returning to .bak one after another.",
+        },
+      },
+      evidenceLabel: "From the job",
+      challenge: {
+        title: "The Challenge",
+        facts: [
+          { v: ".lockbit", l: "extension added to the files" },
+          { v: "24 Dec", l: "date of encryption, 2026" },
+          { v: "2022", l: "oldest affected copies, from April" },
+          { v: "D:", l: "backup drive, in the same machine" },
+        ],
+        intro: "The client's computer was hit by [LockBit ransomware](blog:lockbit-ransomware) that encrypted its files and added the .lockbit extension. It left a ransom note named LOCKBIT-README on the desktop and on drive D:. Our scan found that the damage covered:",
+        items: [
+          "Daily BAK backups of the client's SMACC accounting databases, many of them between 200 and 310 MB each.",
+          "Backups of the program's launcher database (SmaccLauncherDB).",
+          "Copies dating from April 2022 up to 23 December 2026, so years of accounting data were at stake.",
+        ],
+        obstacleLabel: "The hardest part",
+        obstacle: "The backups sat in the SMACC6 BACKUP folder on drive D: of the same machine, so the ransomware reached them too. None of the encrypted copies could be used until they were decrypted.",
+      },
+      tried: {
+        title: "The First Engagement",
+        lead: "What the client tried before reaching us:",
+        items: [
+          "Free recovery tools.",
+          "Reinstalling Windows.",
+          "Contacting the attackers.",
+          "A local technician.",
+        ],
+        note: "If you are in the same position now, read [what to do in the first hours](rw:first-steps) before trying anything: every attempt on encrypted files can narrow what can be recovered.",
+      },
+      attack: {
+        title: "The Ransomware Attack",
+        intro: "It came in through an exposed RDP connection.",
+        body: "The modified date on the encrypted files points to 24 December 2026. The ransomware added .lockbit to each file, so a backup ending in .bak became .bak.lockbit and SQL Server could no longer read it.",
+      },
+      path: {
+        title: "The Recovery Response",
+        steps: [
+          { t: "Assessment", b: "We searched the machine for every file with the .lockbit extension and located the encrypted backups." },
+          { t: "Ransomware identification", b: "We relied on the file extension and the LOCKBIT-README ransom note." },
+          { t: "LockBit file decryption", b: "We ran the decryptor for this case on the backup files." },
+          { t: "File-by-file restore", b: "The tool logged the name and size of each restored backup, and the count of encrypted files dropped with each one." },
+          { t: "Review", b: "We opened the backup folder and confirmed the files were back to .bak. We also reviewed the SQL Server data folder that holds the program's MDF and LDF files." },
+        ],
+      },
+      outcome: {
+        title: "The Outcome",
+        facts: [
+          { v: "400,000", l: "files restored (approx.)" },
+          { v: "2", l: "working days in total" },
+          { v: "23 Dec", l: "a restored copy from the day before the encryption" },
+          { v: "0", l: "ransom paid" },
+        ],
+        paras: [
+          "The decryptor restored the SMACC database backups one after another, at a rate of one backup of about 200 MB every few seconds. The restored files include a copy dated 23 December 2026, the day before the encryption.",
+          "When we filmed the job on 29 December, the tool was still working through the remaining files, including the SmaccLauncherDB backups. By the end, about 400,000 files had been restored and all the databases opened in SMACC.",
+          "If an attack has stopped your accounting system: [database recovery after ransomware](rw:databases).",
+        ],
+        highlight: "The client didn't pay the ransom.",
+      },
+      prevent: {
+        title: "What Would Have Changed the Outcome",
+        intro: "The client had regular daily backups, but they were within the ransomware's reach. These steps protect the backups, and keep recovery possible if an attack happens:",
+        items: [
+          { t: "A backup kept off the machine", b: "One copy on a disconnected drive, or in cloud storage that keeps older versions, would have allowed a database restore with no decryption. See [assessing backups after ransomware](rw:backups)." },
+          { t: "A locked-down backup folder", b: "Limiting write access to the backup service account makes the folder harder for ransomware to reach." },
+          { t: "Keeping the encrypted files and not formatting the drive", b: "If the files had been deleted, there would have been nothing left to decrypt." },
+          { t: "Contacting a specialist early", b: "Every trial-and-error fix risks damaging the files for good." },
+        ],
+        readMore: "Read more: [Hit by a Ransomware Attack? See How It Works and How to Recover Your Data](blog:ransomware-in-riyadh)",
+      },
+    },
+  },
   {
     slug: "rox-ransomware-43000-files",
     service: "ransomware",
-    /* اللقطات بترتيب ظهورها في الصفحة. w/h أبعاد المشتقّ الأعرض (848) — تُكتب
-       في <img> فلا تزيح الصورة شيئًا حين تصل (CLS = 0). */
     images: {
-      decryptor: { file: "rox-decryptor", w: 848, h: 480 },
-      recycle: { file: "rox-recycle-bin", w: 848, h: 480 },
-      count: { file: "rox-file-count", w: 848, h: 480 },
+      hero: { file: "rox-decryptor", w: 848, h: 480 },
+      challenge: { file: "rox-recycle-bin", w: 848, h: 480 },
+      path: { file: "rox-file-count", w: 848, h: 480 },
     },
     ar: {
       tag: "هجمات الفدية",
@@ -124,15 +338,15 @@ const cases = [
       hook: "دراسة حالة موثّقة · هجمات الفدية",
       lead: "جهاز عميل في السعودية تعرّض لهجوم فيروس فدية شفّر 43,380 ملفًا على القرصين C وD، وألحق بكلٍّ منها الامتداد \u200E.rox، ولم يستثنِ النسخة الاحتياطية ولا سلة المحذوفات. هذه قصة استعادتها ملفًا بعد ملف، دون دفع الفدية.",
       figures: {
-        decryptor: {
+        hero: {
           alt: "نافذة أداة فك التشفير تعرض الإصدار 0 والامتداد .rox، وقيم المفاتيح محجوبة",
           caption: "أداة فك التشفير لحظة التعرّف على الفيروس: الإصدار 0، الامتداد \u200E.rox. حجبنا قيم المفاتيح عمدًا.",
         },
-        recycle: {
+        challenge: {
           alt: "قائمة ملفات PDF تنتهي بالامتداد .rox داخل سلة المحذوفات على القرص C",
           caption: "حتى سلة المحذوفات ‎C:\\$Recycle.Bin‎ لم تسلم: ملفات PDF مشفّرة بالامتداد \u200E.rox.",
         },
-        count: {
+        path: {
           alt: "نافذة البحث تعرض 43,380 عنصرًا مشفّرًا آخرها ملف قاعدة بيانات DBF",
           caption: "نافذة الحصر قبل بدء فك التشفير: 43,380 عنصرًا مشفّرًا، بينها قواعد بيانات DBF.",
         },
@@ -224,15 +438,15 @@ const cases = [
       hook: "Documented case study · Ransomware",
       lead: "A client's computer in Saudi Arabia was hit by ransomware that encrypted 43,380 files across drives C: and D:, appended .rox to every one, and spared neither the backup nor the Recycle Bin. This is how they came back, file by file, without paying the ransom.",
       figures: {
-        decryptor: {
+        hero: {
           alt: "Decryptor console showing Version 0 and the .rox extension, with the key values redacted",
           caption: "The decryptor identifying the variant: Version 0, extension .rox. Key values redacted on purpose.",
         },
-        recycle: {
+        challenge: {
           alt: "A list of PDF files ending in .rox inside the Recycle Bin on drive C:",
           caption: "Not even the Recycle Bin (C:\\$Recycle.Bin) was spared: PDF files encrypted with the .rox extension.",
         },
-        count: {
+        path: {
           alt: "Search window showing 43,380 encrypted items, the last a DBF database file",
           caption: "The inventory before decryption began: 43,380 encrypted items, DBF databases among them.",
         },

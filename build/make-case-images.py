@@ -15,8 +15,15 @@
 لُصق في سطر الإدخال). الأصل غير المحجوب لا يُودَع في المستودع أبدًا: مزامنة
 Git تنشر المستودع كلّه إلى الخادم، و.htaccess وحده يحجب design/.
 
-التشغيل: python3 build/make-case-images.py   (يحتاج Pillow بدعم AVIF ≥ 11.3)
+وlockbit-sql-data-folder.png محجوبة فيه أرقام قواعد بيانات العميل للسبب نفسه.
+لقطات lockbit-* إطارات هاتف طولية (960×1712) قُصّت يدويًّا إلى الجزء المقروء،
+مع إبقاء ما تثبته: الامتداد والمسار، والتاريخ، ومسار SQL Server.
+
+التشغيل: python3 build/make-case-images.py [بادئة]
+  (يحتاج Pillow بدعم AVIF ≥ 11.3). البادئة تقصر العمل على حالة واحدة، مثل
+  lockbit، فلا يعاد ترميز صور منشورة لم تتغيّر.
 """
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -45,7 +52,8 @@ def derive(source: Path) -> str:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for source in sorted(SOURCE_DIR.glob("*.png")):
+    prefix = sys.argv[1] if len(sys.argv) > 1 else ""
+    for source in sorted(SOURCE_DIR.glob(f"{prefix}*.png")):
         print(f"  ✓ {source.stem}: {derive(source)}")
 
 
