@@ -39,6 +39,7 @@ Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 ## Case studies (English)
 
 - [Data Recovery Case Studies](https://datarecovery-sa.com/en/case-studies/): Documented data recovery cases from our Riyadh lab: what was affected, what was tried first, how we worked and what came back, plus illustrative cases by sector.
+- [.XXX Ransomware Decryption After 101,000+ Files Were Encrypted](https://datarecovery-sa.com/en/case-studies/ransomware-101000-encrypted-files/): A documented case: .XXX ransomware encrypted 101,373 files, including Outlook archives, SMACC databases and laptop backups. We decrypted them all, none lost.
 - [.lockbit Ransomware Decryption and SMACC Accounting Database Recovery](https://datarecovery-sa.com/en/case-studies/lockbit-ransomware-smacc-database/): A documented case: .lockbit ransomware encrypted years of SMACC accounting backups. About 400,000 files restored in 2 working days, with no ransom paid.
 - [Recovering 43,000+ Files Encrypted by the .rox Ransomware](https://datarecovery-sa.com/en/case-studies/rox-ransomware-43000-files/): A documented case: ransomware encrypted 43,380 files with the .rox extension, DBF databases, backups and Recycle Bin included. We decrypted them with our own tool.
 
@@ -79,6 +80,7 @@ Working hours: Saturday–Thursday, 10:00–22:00 (Asia/Riyadh)
 ## دراسات الحالة (Arabic)
 
 - [دراسات حالة استعادة البيانات](https://datarecovery-sa.com/case-studies/): حالات استعادة بيانات موثّقة من مختبرنا في الرياض: ما تأثّر، وما جُرّب قبل الوصول إلينا، ومسار العمل، وما استُعيد فعلًا — مع أمثلة توضيحية حسب القطاع.
+- [فك تشفير فيروس الفدية .XXX بعد إصابة أكثر من 101,000 ملف](https://datarecovery-sa.com/case-studies/ransomware-101000-encrypted-files/): دراسة حالة موثّقة: فدية .XXX شفّرت 101,373 ملفًا، منها بريد Outlook وقواعد بيانات SMACC ونسخ أجهزة الموظفين. فككنا تشفيرها كلها دون فقد أي ملف.
 - [فك تشفير فيروس الفدية .lockbit واستعادة قواعد بيانات برنامج SMACC المحاسبي](https://datarecovery-sa.com/case-studies/lockbit-ransomware-smacc-database/): دراسة حالة موثّقة: فدية .lockbit شفّرت النسخ الاحتياطية لبرنامج SMACC المحاسبي منذ 2022. استعدنا نحو 400,000 ملف في يومي عمل، دون دفع الفدية.
 - [استعادة بيانات أكثر من 43,000 ملف شفّرها فيروس الفدية .rox](https://datarecovery-sa.com/case-studies/rox-ransomware-43000-files/): دراسة حالة موثّقة: فدية شفّرت 43,380 ملفًا بالامتداد .rox، منها قواعد DBF ونسخ احتياطية وسلة المحذوفات. فككنا التشفير بأداة طوّرها فريقنا دون دفع الفدية.
 

@@ -2484,6 +2484,14 @@ body:has(.consent) .wa-fab { bottom: calc(clamp(12px, 3vw, 24px) + 11.5rem); }
 .cs-obstacle { margin-top: clamp(24px, 3vw, 36px); }
 .cs-obstacle .warn-box__body { margin-top: 0.5rem; font-size: var(--fs-lead); }
 .cs-prose .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* قائمة أو بطاقات بعد العنوان مباشرة (حالة بلا سطر تمهيد)، أو بعد فقرة تقدّم لها. */
+.cs-prose .section-title + :is(.devices, .checklist) { margin-top: clamp(20px, 2.4vw, 32px); }
+.cs-prose .cs-after + .checklist { margin-top: 1rem; }
+/* --accent-ink على البرتقالي ≈ 2:1. */
+.cs-prose .warn-box a { color: inherit; }
+/* الزرّ الثاني في خاتمة الفدية: بلا إطار كان يُقرأ نصًّا لا زرًّا. */
+.svc-cta__action .btn--ghost { margin-top: 1.1rem; border: 1px solid rgba(6, 23, 25, 0.35); }
+.svc-cta__action .btn--ghost:hover { border-color: var(--ink); }
 .cs-highlight { margin-top: clamp(24px, 3vw, 36px); font-size: var(--fs-h3); }
 .cs-back { margin-top: clamp(32px, 4vw, 52px); font-weight: 600; }
 

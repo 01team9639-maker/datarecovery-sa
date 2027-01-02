@@ -17,6 +17,7 @@ const faqContent = require("./faq-page");
 const ransomwareCases = require("./ransomware-cases");
 // الحالات الموثّقة (عمل حقيقي) منفصلة عن التوضيحية أعلاه — انظر رأس الملف.
 const { hub: csHub, cases: csCases } = require("./case-studies");
+const csFeatured = csCases.find((c) => c.featured) || csCases[0];
 const rwText = require("./ransomware-section");
 const rwDepth = require("./ransomware-depth");
 const svcHub = require("./services-hub");
@@ -700,7 +701,7 @@ function rwMenuPanel(lang, where) {
   const g1 = `${where}-rw-start`, g2 = `${where}-rw-data`;
   const grp = where === "nav" ? "nav-menu__group" : "drawer-sub__group";
   /* الحالة الموثّقة تحت «ابدأ هنا»: من يفتح هذه القائمة هو قارئها الأول. */
-  const proof = csCases.filter((c) => c.service === "ransomware").slice(0, 1).map((c) => {
+  const proof = [csFeatured].filter((c) => c && c.service === "ransomware").map((c) => {
     const name = esc(csHub[lang].callout);
     return `<li><a class="${where === "nav" ? "nav-menu__link" : ""}" href="${csUrl(lang, c.slug)}">${where === "nav" ? `<span class="nav-menu__name">${name}</span>` : name}</a></li>`;
   }).join("");
@@ -1774,22 +1775,24 @@ function caseStats(lang) {
 }
 
 /* الدعوة الأخيرة، مشتركة بين المحور وكل الحالات: زرّ التقييم وتحته الملاحظة،
-   كما في صورة «دعوة تواصل» في المستند وكما في خاتمة بوابة الفدية. */
-function caseFinalCta(lang, id = "casecta-title") {
+   كما في صورة «دعوة تواصل» في المستند وكما في خاتمة بوابة الفدية. حالة لها
+   دعوة بنصّها (cta) تأخذ نصّها وزرّ واتساب تحت الملاحظة. */
+function caseFinalCta(lang, id = "casecta-title", own = null) {
   const rw = rwOn();
-  const f = rw ? rwText[lang].portal.final : null;
+  const f = rw ? { ...rwText[lang].portal.final, ...own } : own;
   const svc = services.find((x) => x.slug === "ransomware");
   const href = rw ? rwAssessHref(lang) : contactUrl(lang);
   return `
     <section class="section svc-cta" id="contact" aria-labelledby="${id}"${rail(lang, "next")}>
       <div class="container svc-cta__inner">
         <div class="svc-cta__action">
-          <a class="btn btn--dark" href="${href}">${esc(rw ? f.btn : ui[lang].startFreeBtn)} <span aria-hidden="true">${fwd(lang)}</span></a>${rw ? `
-          <p class="rw-small">${esc(f.note)}</p>` : ""}
+          <a class="btn btn--dark" href="${href}">${esc(f ? f.btn : ui[lang].startFreeBtn)} <span aria-hidden="true">${fwd(lang)}</span></a>${rw ? `
+          <p class="rw-small">${esc(f.note)}</p>` : ""}${own ? `
+          <a class="btn btn--ghost" href="${wa()}" rel="noopener">${esc(own.whatsapp)}</a>` : ""}
         </div>
         <div>
-          <h2 class="svc-cta__title" id="${id}">${esc(rw ? f.title : svc[lang].ctaHook)}</h2>
-          <p class="svc-cta__body">${esc(rw ? f.body : svc[lang].ctaBody)}</p>
+          <h2 class="svc-cta__title" id="${id}">${esc(f ? f.title : svc[lang].ctaHook)}</h2>
+          <p class="svc-cta__body">${esc(f ? f.body : svc[lang].ctaBody)}</p>
         </div>
       </div>
     </section>`;
@@ -1831,7 +1834,7 @@ function caseFeature(lang, c) {
           </li>`;
 }
 
-/* مدخل الرئيسية: أحدث حالة موثّقة ورابط المحور. الروابط هنا وفي caseCallout
+/* مدخل الرئيسية: الحالة الموثّقة المختارة (featured) ورابط المحور. الروابط هنا وفي caseCallout
    بلا صنف .btn عمدًا: events.js يعدّ نقرة .btn طلب خدمة (service_cta_click)،
    وقراءة دراسة حالة ليست طلب خدمة. */
 function homeCases(lang) {
@@ -1842,7 +1845,7 @@ function homeCases(lang) {
       <div class="container">
         ${sectionHead(h.home.eyebrow, "home-cs-title", h.home.title, h.home.note, "")}
         <ul class="cs-featured">
-          ${caseFeature(lang, csCases[0])}
+          ${caseFeature(lang, csFeatured)}
         </ul>
         <p class="cs-all"><a href="${csUrl(lang)}">${esc(h.all)} <span aria-hidden="true">${fwd(lang)}</span></a></p>
       </div>
@@ -1854,7 +1857,7 @@ function homeCases(lang) {
    CASE_FOR_PAGE لا في كل صفحة: لا يظهر إلا حيث تمسّ الحالة موضوع الصفحة. */
 const CASE_FOR_PAGE = {
   "first-steps": "rox-ransomware-43000-files",
-  "encrypted-files": "rox-ransomware-43000-files",
+  "encrypted-files": "ransomware-101000-encrypted-files",
   databases: "lockbit-ransomware-smacc-database",
   backups: "lockbit-ransomware-smacc-database",
 };
@@ -1976,7 +1979,7 @@ function documentedCasePage(lang, c) {
     publisher: { "@id": `${BASE}/#business` },
   };
   const list = (items, mod = "") => `<ul class="checklist${mod}">
-          ${items.map((x) => `<li class="checklist__item">${esc(x)}</li>`).join("\n          ")}
+          ${items.map((x) => `<li class="checklist__item">${caseRich(lang, x)}</li>`).join("\n          ")}
         </ul>`;
   const facts = (items) => `<ul class="cs-facts">
           ${items.map((x) => `<li class="cs-facts__item"><span class="cs-facts__v" dir="ltr">${esc(x.v.replace(/\u200E/g, ""))}</span><span class="cs-facts__l">${esc(x.l)}</span></li>`).join("\n          ")}
@@ -2033,7 +2036,7 @@ ${caseStats(lang)}
             ${list(d.challenge.items)}
             <aside class="warn-box cs-obstacle">
               <p class="warn-box__label">${esc(d.challenge.obstacleLabel)}</p>
-              <p class="warn-box__body">${esc(d.challenge.obstacle)}</p>
+              <p class="warn-box__body">${caseRich(lang, d.challenge.obstacle)}</p>
             </aside>
           </div>${c.images.challenge ? `
           ${caseFigure(lang, c, "challenge")}` : ""}
@@ -2044,9 +2047,10 @@ ${caseStats(lang)}
     <section class="section section--dark" aria-labelledby="cs-tried">
       <div class="container cs-prose">
         <h2 class="section-title" id="cs-tried">${esc(d.tried.title)}</h2>${d.tried.lead ? `
-        <p class="cs-lead">${esc(d.tried.lead)}</p>` : ""}
-        ${list(d.tried.items, " checklist--avoid")}
-        <p class="rw-note">${caseRich(lang, d.tried.note)}</p>
+        <p class="cs-lead">${caseRich(lang, d.tried.lead)}</p>` : ""}${d.tried.body ? `
+        <p class="cs-after">${esc(d.tried.body)}</p>` : ""}
+        ${list(d.tried.items, " checklist--avoid")}${d.tried.note ? `
+        <p class="rw-note">${caseRich(lang, d.tried.note)}</p>` : ""}
       </div>
     </section>
 
@@ -2055,6 +2059,7 @@ ${caseStats(lang)}
         <h2 class="section-title" id="cs-attack">${esc(d.attack.title)}</h2>
         <p class="cs-lead">${esc(d.attack.intro)}</p>
 ${d.attack.vectors ? `        ${notes(d.attack.vectors)}
+` : ""}${d.attack.usual ? `        <p class="cs-after">${caseRich(lang, d.attack.usual)}</p>
 ` : ""}        <p class="cs-after">${esc(d.attack.body)}</p>
       </div>
     </section>
@@ -2086,14 +2091,14 @@ ${d.attack.vectors ? `        ${notes(d.attack.vectors)}
 
     <section class="section section--dark" aria-labelledby="cs-prevent">
       <div class="container cs-prose">
-        <h2 class="section-title" id="cs-prevent">${esc(d.prevent.title)}</h2>
-        <p class="cs-lead">${esc(d.prevent.intro)}</p>
+        <h2 class="section-title" id="cs-prevent">${esc(d.prevent.title)}</h2>${d.prevent.intro ? `
+        <p class="cs-lead">${esc(d.prevent.intro)}</p>` : ""}
         ${notes(d.prevent.items)}${d.prevent.readMore ? `
         <p class="cs-after">${caseRich(lang, d.prevent.readMore)}</p>` : ""}
         <p class="cs-back"><a href="${csUrl(lang)}">${esc(h.portalLink)} <span aria-hidden="true">${fwd(lang)}</span></a></p>
       </div>
     </section>
-${caseFinalCta(lang)}
+${caseFinalCta(lang, undefined, d.cta)}
   </main>` + footer(lang) + docEnd();
 }
 

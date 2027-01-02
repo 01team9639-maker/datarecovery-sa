@@ -126,6 +126,7 @@ for p in / /en/ /contact.html /privacy.html /404.html \
          /ransomware/ /en/ransomware/ /ransomware/first-steps/ /en/cities/dammam.html \
          /case-studies/ /en/case-studies/ /case-studies/rox-ransomware-43000-files/ \
          /case-studies/lockbit-ransomware-smacc-database/ /en/case-studies/lockbit-ransomware-smacc-database/ \
+         /case-studies/ransomware-101000-encrypted-files/ /en/case-studies/ransomware-101000-encrypted-files/ \
          /assets/css/main.css /sitemap.xml /robots.txt /llms.txt; do
   expect "$p" 200
 done

@@ -103,8 +103,217 @@ const hub = {
   },
 };
 
-/* الأحدث أولًا: الحالة الأولى هي التي تعرضها الرئيسية وقائمة قسم الفدية. */
+/* الأحدث أولًا في المحور. والرئيسية وقائمة قسم الفدية تعرضان الحالة الموسومة
+   featured: true، لا الأولى. */
 const cases = [
+  {
+    /* مصدرها تبويب «‎.XXX» في مستند العميل (2 يناير 2027). النصّ كما ورد فيه بلغتيه
+       بقرار صاحب الموقع، ومنه أن محاولات العميل منسوبة إليه في العربية، وإلى
+       «كثير من الضحايا» في الإنكليزية.
+       الرابط وأسماء الصور بلا xxx عمدًا: مرشّحات الشبكات في الشركات تحجب
+       عناوين تحمل هذه الكلمة، وقارئ هذه الصفحة يفتحها من شبكة شركته غالبًا.
+       رقم قاعدة بيانات SMACC في اللقطة الأولى محجوب: معرّف يخصّ العميل. */
+    slug: "ransomware-101000-encrypted-files",
+    service: "ransomware",
+    images: {
+      hero: { file: "shared-drive-encrypted-files", w: 848, h: 523 },
+      path: { file: "shared-drive-decryptor", w: 848, h: 480 },
+    },
+    ar: {
+      tag: "هجمات الفدية",
+      chips: ["\u200E.XXX", "SMACC", "Outlook PST"],
+      cardTitle: "فك تشفير فيروس الفدية \u200E.XXX بعد إصابة أكثر من 101,000 ملف",
+      cardBody: "جهاز واحد يحمل ملفات الشركة المشتركة ونسخ أجهزة موظفيها، فأصاب الهجوم بيانات أكثر من موظف وقسم دفعة واحدة. فككنا التشفير بالمفتاح الخاص بالجهاز المصاب.",
+      cardFacts: [
+        { v: "101,373", l: "ملفًا مشفّرًا" },
+        { v: "0", l: "ملف مفقود" },
+      ],
+      title: "فك تشفير فيروس الفدية \u200E.XXX بعد إصابة أكثر من 101,000 ملف",
+      metaTitle: "فك تشفير فدية \u200E.XXX لأكثر من 101,000 ملف | دراسة حالة",
+      metaDesc: "دراسة حالة موثّقة: فدية \u200E.XXX شفّرت 101,373 ملفًا، منها بريد Outlook وقواعد بيانات SMACC ونسخ أجهزة الموظفين. فككنا تشفيرها كلها دون فقد أي ملف.",
+      hook: "دراسة حالة موثّقة · هجمات الفدية",
+      lead: "أصاب فيروس فدية جهازًا تحفظ عليه شركة ملفاتها المشتركة ونسخ أجهزة موظفيها، وبلغ عدد الملفات التي حملت الامتداد \u200E.XXX عند بدء المتابعة 101,373 ملفًا. فككنا تشفيرها بالمفتاح الخاص بالجهاز المصاب، دون فقد أي ملف منها.",
+      figures: {
+        hero: {
+          alt: "قائمة ملفات تنتهي أسماؤها بالامتداد .XXX، منها backup.pst وملف LDF لبرنامج SMACC رقمه محجوب ومقاطع MP4 وAVI",
+          caption: "ملفات تحمل الامتداد \u200E.XXX بعد الهجوم: أرشيف بريد وقاعدة بيانات SMACC ومقاطع فيديو. حجبنا رقم قاعدة البيانات عمدًا.",
+        },
+        path: {
+          alt: "نافذة أوامر تعرض أداة فك التشفير تعمل من المجلد C:\\restore، وتحتها سطران لملفين تعذّرت قراءة بدايتهما",
+          caption: "أداة فك التشفير تعمل من مجلد مستقل على القرص C، وقد سجّلت ملفين تعذّرت قراءة بدايتهما.",
+        },
+      },
+      evidenceLabel: "لقطة من العمل",
+      challenge: {
+        title: "ما تأثّر والعقبات",
+        facts: [
+          { v: "101,373", l: "ملفًا مشفّرًا عند بدء المتابعة" },
+          { v: "\u200E.XXX", l: "الامتداد المضاف إلى الملفات" },
+          { v: "D:", l: "قرص الملفات المشتركة ونسخ أجهزة الموظفين" },
+          { v: "PST", l: "أرشيفات بريد Outlook ضمن الملفات المشفّرة" },
+        ],
+        intro: "أصاب [فيروس فدية](blog:ransomware-in-riyadh) جهازًا تحفظ عليه الشركة ملفاتها المشتركة ونسخ أجهزة موظفيها، وأضاف الامتداد \u200E.XXX إلى الملفات. أظهر العدّاد في البداية 101,373 ملفًا مشفّرًا، منها:",
+        items: [
+          "أرشيفات بريد Outlook بصيغة PST.",
+          "ملفات [قواعد بيانات](rw:databases) برنامج SMACC المحاسبي بصيغة LDF.",
+          "نسخ احتياطية مضغوطة بصيغتي ZIP وRAR.",
+          "تسجيلات اجتماعات ومقاطع فيديو بصيغتي MP4 وAVI.",
+        ],
+        obstacleLabel: "أصعب عقبة",
+        obstacle: "كانت الملفات المشتركة و[النسخ الاحتياطية](rw:backups) لأجهزة الموظفين على القرص D نفسه، فأصاب الهجوم بيانات أكثر من موظف وقسم دفعة واحدة.",
+      },
+      tried: {
+        title: "ماذا جرّب العميل قبل الوصول إلينا",
+        lead: "عندما بدأنا العمل كانت الملفات المشفّرة لا تزال بالامتداد \u200E.XXX في مجلداتها الأصلية، ولم تكن قد حُذفت. وهذا ما أبقى فك التشفير ممكنًا.",
+        body: "قام العميل بحذف الامتداد المضاف يدويًّا أو تشغيل برامج استعادة مجانية:",
+        items: [
+          "تغيير الاسم لا يفك التشفير.",
+          "برامج الاستعادة تكتب بيانات جديدة فوق الملفات.",
+        ],
+      },
+      attack: {
+        title: "كيف وصل هجوم فيروس الفدية",
+        intro: "لم تتأكّد نقطة الدخول في هذه الحالة.",
+        usual: "تصل فيروسات الفدية عادةً عبر برنامج مقرصن، أو مرفق بريد إلكتروني، أو اتصال سطح مكتب بعيد (RDP) مكشوف أو بكلمة مرور ضعيفة. لذلك يجب فحص هذه المنافذ الثلاثة وإغلاقها قبل إعادة الجهاز إلى العمل.",
+        body: "ألحق الفيروس بكل ملف الامتداد \u200E.XXX بعد امتداده الأصلي، فأصبح ملف البريد backup.pst مثلًا backup.pst.XXX، ولم يعد Outlook قادرًا على فتحه. ووصل التشفير إلى المجلدات المشتركة ونسخ أجهزة الموظفين وملفات SMACC.",
+      },
+      path: {
+        title: "مسار العمل",
+        steps: [
+          { t: "الفحص والحصر", b: "بحثنا عن كل ملف يحمل الامتداد \u200E.XXX وحدّدنا أنواع الملفات والمجلدات المصابة." },
+          { t: "تجهيز أداة فك التشفير", b: "شغّلنا الأداة من مجلد مستقل على القرص C، بعيدًا عن البيانات المصابة على القرص D." },
+          { t: "فك التشفير بالمفتاح الخاص بالجهاز", b: "استخدمت الأداة ملف المفتاح الخاص بالجهاز المصاب (host private key) لفك تشفير ملفاته." },
+          { t: "المتابعة بالعدّاد", b: "راقبنا عدد الملفات المشفّرة وهو ينخفض لحظة بلحظة أثناء عمل الأداة." },
+          { t: "رصد الملفات التالفة", b: "سجّلت الأداة الملفات التي تعذّرت قراءة بدايتها، وظهر منها ملفان أثناء التصوير، وأكملت العمل على بقية الملفات دون توقّف." },
+        ],
+      },
+      outcome: {
+        title: "النتيجة: ما استُعيد",
+        counterLabel: "عدد الملفات المشفّرة أثناء العمل",
+        counter: [
+          { v: "101,373", l: "عند بدء المتابعة" },
+          { v: "101,170", l: "بعد نحو 20 ثانية" },
+          { v: "0", l: "بعد اكتمال العمل" },
+        ],
+        paras: [
+          "انخفض عدد الملفات المشفّرة من 101,373 إلى 101,170 خلال نحو 20 ثانية، أي أكثر من 200 ملف. ويعود كل ملف يُفكّ تشفيره إلى امتداده الأصلي.",
+          "أما الملفات التي تعذّرت قراءة بدايتها فتحتاج إلى فحص منفصل، لأن تلفها يمنع الأداة من معالجتها بالطريقة المعتادة.",
+        ],
+        highlight: "وبعد اكتمال العمل فككنا تشفير جميع الملفات دون فقد أي ملف منها.",
+      },
+      prevent: {
+        title: "ما كان سيغيّر النتيجة",
+        items: [
+          { t: "عدم حذف الملفات المشفّرة أو إعادة تهيئة القرص", b: "لو حُذفت الملفات لما بقي شيء لفك تشفيره." },
+          { t: "التواصل المبكر مع متخصّص", b: "كل محاولة عشوائية لإصلاح الملفات قد تتلفها نهائيًّا." },
+        ],
+        readMore: "اقرأ أيضًا: [الخطوات الأولى بعد هجوم الفدية](rw:first-steps) · [ما هو فيروس الفدية وما هي أنواعه؟](blog:ransomware-in-riyadh)",
+      },
+      cta: {
+        title: "هل تشفّرت ملفاتك بالامتداد \u200E.XXX أو أي امتداد غريب؟",
+        body: "اعزل الجهاز عن الشبكة، ولا تحذف الملفات المشفّرة ولا رسالة الفدية. ثم أرسل لنا امتداد الملفات ونوع البيانات الأهم لديك، وسيفحص فريق من الصفر إلى الواحد حالتك ويوضح لك خيارات الاستعادة قبل بدء العمل.",
+        btn: "ابدأ تقييم حالتك الآن",
+        whatsapp: "تواصل معنا عبر واتساب",
+      },
+    },
+    en: {
+      tag: "Ransomware attacks",
+      chips: [".XXX", "SMACC", "Outlook PST"],
+      cardTitle: "Decrypting .XXX ransomware after 101,000+ files were encrypted",
+      cardBody: "One computer held the company's shared files and its employees' laptop backups, so the attack reached several employees and departments at once. We decrypted the files with the infected machine's own key.",
+      cardFacts: [
+        { v: "101,373", l: "files encrypted" },
+        { v: "0", l: "files lost" },
+      ],
+      title: ".XXX Ransomware Decryption After 101,000+ Files Were Encrypted",
+      metaTitle: "Case Study: .XXX Ransomware Decryption of 101,000+ Files",
+      metaDesc: "A documented case: .XXX ransomware encrypted 101,373 files, including Outlook archives, SMACC databases and laptop backups. We decrypted them all, none lost.",
+      hook: "Documented case study · Ransomware",
+      lead: "Ransomware hit a computer that held a company's shared files and copies of its employees' laptops. When we started tracking, 101,373 files carried the .XXX extension. We decrypted them with the infected machine's own key, without losing a single one.",
+      figures: {
+        hero: {
+          alt: "File list with names ending in .XXX, including backup.pst, a SMACC LDF file with its number redacted, and MP4 and AVI videos",
+          caption: "Files after the attack: an email archive, a SMACC database and videos, all ending in .XXX. Database number redacted on purpose.",
+        },
+        path: {
+          alt: "Command window showing the decryptor running from C:\\restore, with two lines for files whose headers could not be read",
+          caption: "The decryptor running from a separate folder on drive C:, with two files logged for unreadable headers.",
+        },
+      },
+      evidenceLabel: "From the job",
+      challenge: {
+        title: "The Challenge",
+        facts: [
+          { v: "101,373", l: "files encrypted when tracking started" },
+          { v: ".XXX", l: "extension added to the files" },
+          { v: "D:", l: "drive with the shared files and laptop backups" },
+          { v: "PST", l: "Outlook email archives among the encrypted files" },
+        ],
+        intro: "Ransomware hit a computer that held a company's shared files and copies of its employees' laptops, and added the .XXX extension to the files. When we started tracking, the counter showed 101,373 encrypted files, including:",
+        items: [
+          "Outlook email archives (PST).",
+          "[Database files](rw:databases) (LDF) from the SMACC accounting program.",
+          "Compressed backups (ZIP and RAR).",
+          "Meeting recordings and videos (MP4 and AVI).",
+        ],
+        obstacleLabel: "The hardest part",
+        obstacle: "The shared folders and the employee laptop backups sat on the same drive (D:). One attack reached the data of several employees and departments at once.",
+      },
+      tried: {
+        title: "The First Engagement",
+        lead: "When we started work, the [encrypted files](rw:encrypted-files) were still in their original folders with the .XXX extension and had not been deleted. That kept decryption possible.",
+        body: "Many victims first try removing the added extension by hand or running free recovery tools:",
+        items: [
+          "Renaming a file doesn't decrypt it.",
+          "Recovery tools can write new data over the files.",
+        ],
+      },
+      attack: {
+        title: "The Ransomware Attack",
+        intro: "The entry point was not confirmed in this case.",
+        usual: "[Ransomware](rw:) usually gets in through cracked software, an email attachment, or a Remote Desktop (RDP) connection that is exposed or has a weak password. All three should be checked and closed before the machine goes back to work.",
+        body: "The ransomware added .XXX after each file's original extension. An email archive named backup.pst, for example, became backup.pst.XXX and Outlook could no longer open it. The encryption reached the shared folders, the employee laptop backups and the SMACC files.",
+      },
+      path: {
+        title: "The Recovery Response",
+        steps: [
+          { t: "Assessment", b: "We searched for every file with the .XXX extension and identified the affected file types and folders." },
+          { t: "Decryptor setup", b: "We ran the tool from a separate folder on drive C:, away from the affected data on drive D:." },
+          { t: "Decryption with the machine's own key", b: "The tool used the infected machine's key file (host private key) to decrypt its files." },
+          { t: "Live tracking", b: "We watched the count of encrypted files fall as the tool worked." },
+          { t: "Logging damaged files", b: "The tool logged any file whose header it could not read. Two appeared during filming, and it carried on with the rest without stopping." },
+        ],
+      },
+      outcome: {
+        title: "The Outcome",
+        counterLabel: "Encrypted file count during the work",
+        counter: [
+          { v: "101,373", l: "when tracking started" },
+          { v: "101,170", l: "about 20 seconds later" },
+          { v: "0", l: "when the work was complete" },
+        ],
+        paras: [
+          "The number of encrypted files fell from 101,373 to 101,170 in about 20 seconds, which is more than 200 files. Each decrypted file returns to its original extension.",
+          "Files with unreadable headers needed a separate examination, because the damage stops the tool from processing them in the normal way.",
+        ],
+        highlight: "By the end of the work, we had decrypted all the files without losing a single one.",
+      },
+      prevent: {
+        title: "What Would Have Changed the Outcome",
+        items: [
+          { t: "Keeping the encrypted files and not formatting the drive", b: "If the files had been deleted, there would have been nothing left to decrypt." },
+          { t: "Contacting a specialist early", b: "Every trial-and-error fix risks damaging the files for good." },
+        ],
+        readMore: "Read also: [First steps after a ransomware attack](rw:first-steps)",
+      },
+      cta: {
+        title: "Are Your Files Locked With .XXX or Another Strange Extension?",
+        body: "Disconnect the machine from the network, and keep the encrypted files and the ransom note. Then send us the file extension and the data that matters most to you. The Zero 2 One data recovery team will assess your case and explain your recovery options before any work begins.",
+        btn: "Start your case assessment",
+        whatsapp: "Message us on WhatsApp",
+      },
+    },
+  },
   {
     /* مصدرها تبويب «‎.lockbit» في مستند العميل (30 ديسمبر 2026). النصّ كما ورد فيه بلغتيه
        بقرار صاحب الموقع، ومنه أن «فنّي صيانة» في النصّ الإنكليزي وحده.
@@ -113,6 +322,7 @@ const cases = [
        أرقام قواعد البيانات في لقطة SQL Server محجوبة: معرّفات تخصّ العميل. */
     slug: "lockbit-ransomware-smacc-database",
     service: "ransomware",
+    featured: true,
     images: {
       hero: { file: "lockbit-encrypted-backups", w: 848, h: 530 },
       path: { file: "lockbit-sql-data-folder", w: 848, h: 892 },
